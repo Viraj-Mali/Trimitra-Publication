@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { getServerEnv } from "@/lib/env";
 
@@ -9,6 +10,7 @@ export async function createServerSupabaseClient() {
   }
 
   const cookieStore = await cookies();
+  await io();
 
   return createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
