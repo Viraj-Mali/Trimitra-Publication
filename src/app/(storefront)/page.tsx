@@ -31,7 +31,16 @@ async function HomeContent() {
     ]);
 
   const showcaseBooks = featuredBooks.length > 0 ? featuredBooks : allBooks;
-  const heroCovers = showcaseBooks.slice(0, 3);
+  const preferredSlugs = [
+    "padartha-vigyan-navigator",
+    "samhita-adhyayan-navigator",
+    "sanskrit-navigator",
+  ];
+  const preferredCovers = preferredSlugs
+    .map((slug) => showcaseBooks.find((b) => b.slug === slug))
+    .filter((b): b is NonNullable<typeof b> => Boolean(b));
+  const heroCovers =
+    preferredCovers.length === 3 ? preferredCovers : showcaseBooks.slice(0, 3);
   const featuredCombo = combos[0] ?? null;
   const comboMrp = featuredCombo
     ? (featuredCombo.combo_items ?? []).reduce(
@@ -248,7 +257,11 @@ async function HomeContent() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
-            <div className="mt-8 grid gap-6 lg:grid-cols-2">
+            <div
+              className={`mt-8 grid gap-6 ${
+                combos.length === 1 ? "max-w-3xl" : "lg:grid-cols-2"
+              }`}
+            >
               {combos.slice(0, 2).map((combo) => (
                 <ComboCard key={combo.id} combo={combo} />
               ))}
