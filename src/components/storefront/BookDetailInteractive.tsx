@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   BookOpen,
@@ -52,7 +53,11 @@ export function BookDetailInteractive({
   const [reviewErr, setReviewErr] = useState<string | null>(null);
   const [submittingReview, setSubmittingReview] = useState(false);
 
-  const stock = book.inventory?.available_stock ?? 0;
+  const stock = Math.max(
+    0,
+    (book.inventory?.available_stock ?? 0) -
+      (book.inventory?.reserved_stock ?? 0)
+  );
   const inStock = stock > 0;
   const hasDiscount = Number(book.mrp) > Number(book.selling_price);
 
@@ -152,12 +157,16 @@ export function BookDetailInteractive({
         <div className="lg:col-span-5">
           <div className="overflow-hidden rounded-2xl border border-beige-300 bg-white shadow-sm">
             {selectedImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={selectedImage}
-                alt={`Cover of ${book.title}`}
-                className="aspect-[3/4] w-full object-cover"
-              />
+              <div className="relative aspect-[3/4] w-full">
+                <Image
+                  src={selectedImage}
+                  alt={`Cover of ${book.title}`}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                  className="object-cover"
+                />
+              </div>
             ) : (
               <div className="flex aspect-[3/4] w-full flex-col items-center justify-center bg-gradient-to-br from-navy-900 to-navy-800 p-8 text-center text-beige-100">
                 <BookOpen className="mb-4 h-16 w-16 text-gold-500" aria-hidden="true" />
@@ -174,17 +183,18 @@ export function BookDetailInteractive({
                   key={img.id}
                   type="button"
                   onClick={() => setSelectedImage(img.image_url)}
-                  className={`h-20 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${
+                  className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${
                     selectedImage === img.image_url
                       ? "border-navy-900"
                       : "border-beige-300 opacity-75 hover:opacity-100"
                   }`}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={img.image_url}
                     alt={img.alt_text || book.title}
-                    className="h-full w-full object-cover"
+                    fill
+                    sizes="64px"
+                    className="object-cover"
                   />
                 </button>
               ))}

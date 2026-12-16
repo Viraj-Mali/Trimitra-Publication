@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Layers, ShoppingBag, Zap } from "lucide-react";
@@ -25,14 +26,23 @@ export function ComboCard({ combo }: { combo: Combo }) {
   const minStock =
     items.length > 0
       ? Math.min(
-          ...items.map((ci) =>
-            Math.floor((ci.book?.inventory?.available_stock ?? 0) / ci.quantity)
-          )
+          ...items.map((ci) => {
+            const avail = Math.max(
+              0,
+              (ci.book?.inventory?.available_stock ?? 0) -
+                (ci.book?.inventory?.reserved_stock ?? 0)
+            );
+            return Math.floor(avail / ci.quantity);
+          })
         )
       : 0;
 
   const inStock = minStock > 0;
   const savings = Math.max(0, totalIndividualMrp - Number(combo.combo_price));
+  const savingsPercent =
+    totalIndividualMrp > 0
+      ? Math.round((savings / totalIndividualMrp) * 100)
+      : 0;
 
   const payload = {
     type: "combo" as const,
@@ -47,18 +57,30 @@ export function ComboCard({ combo }: { combo: Combo }) {
   };
 
   return (
-    <article className="flex flex-col rounded-2xl border border-beige-300 bg-white p-6 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-gold-500/15 px-3 py-1 text-xs font-bold text-gold-600">
-          <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Book Bundle</span>
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-beige-300 bg-white shadow-sm">
+      {combo.image_url && (
+        <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-beige-200 bg-beige-50">
+          <Image
+            src={combo.image_url}
+            alt={combo.title}
+            fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-cover"
+          />
         </div>
-        {savings > 0 && (
-          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-900">
-            Save {formatINR(savings)}
-          </span>
-        )}
-      </div>
+      )}
+      <div className="flex flex-1 flex-col p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-gold-500/15 px-3 py-1 text-xs font-bold text-gold-600">
+            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Book Bundle</span>
+          </div>
+          {savings > 0 && (
+            <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-900">
+              {savingsPercent > 0 ? `${savingsPercent}% OFF • ` : ""}Save {formatINR(savings)}
+            </span>
+          )}
+        </div>
 
       <h2 className="mt-3 font-serif text-xl font-bold text-navy-900">
         {combo.title}
@@ -133,6 +155,7 @@ export function ComboCard({ combo }: { combo: Combo }) {
             <span>Buy Now</span>
           </button>
         </div>
+      </div>
       </div>
     </article>
   );

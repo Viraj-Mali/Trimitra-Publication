@@ -16,7 +16,8 @@
     "verify:auth": "tsx scripts/verify-auth.ts",
     "verify:razorpay": "tsx scripts/verify-razorpay-sandbox.ts",
     "verify:shiprocket": "tsx scripts/verify-shiprocket.ts",
-    "verify:journey": "tsx scripts/verify-e2e-journey.ts"
+    "verify:journey": "tsx scripts/verify-e2e-journey.ts",
+    "seed:catalog": "tsx scripts/seed-navigator-catalog.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

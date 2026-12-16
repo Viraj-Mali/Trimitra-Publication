@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -82,11 +83,20 @@ export function AdminShell({
     <div className="min-h-screen bg-beige-50 text-navy-900 lg:flex">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-beige-300 bg-white lg:flex lg:flex-col">
-        <div className="border-b border-beige-200 px-5 py-4">
-          <p className="font-serif text-lg font-bold text-navy-900">
-            Trimitra Admin
-          </p>
-          <p className="truncate text-xs text-muted">{adminEmail}</p>
+        <div className="flex items-center gap-2.5 border-b border-beige-200 px-4 py-4">
+          <Image
+            src="/brand/trimitra-logo.png"
+            alt="Trimitra Publication"
+            width={36}
+            height={36}
+            className="h-9 w-9 shrink-0 rounded-md object-contain"
+          />
+          <div className="min-w-0">
+            <p className="font-serif text-lg font-bold text-navy-900 leading-tight">
+              Trimitra Admin
+            </p>
+            <p className="truncate text-xs text-muted">{adminEmail}</p>
+          </div>
         </div>
         <div className="flex-1 overflow-y-auto">{navContent}</div>
         <div className="border-t border-beige-200 p-3">

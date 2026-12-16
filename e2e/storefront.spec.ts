@@ -180,5 +180,22 @@ test.describe("Live Server Security Headers & API Guards", () => {
       data: { awb: "AWB123", current_status: "Delivered" },
     });
     expect([401, 503]).toContain(srWebhookRes.status());
+
+    // SEO endpoints
+    const robotsRes = await request.get("/robots.txt");
+    expect(robotsRes.status()).toBe(200);
+    const sitemapRes = await request.get("/sitemap.xml");
+    expect(sitemapRes.status()).toBe(200);
+    expect(await sitemapRes.text()).toContain("padartha-vigyan-navigator");
+  });
+
+  test("renders seeded 7 Navigator books (₹299), 7-book combo (₹1,999), and brand logo cleanly", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.getByAltText("Trimitra Publication logo").first()).toBeVisible();
+    await expect(page.getByText(/Padartha Vigyan Navigator/i).first()).toBeVisible();
+    await expect(page.getByText(/₹299\.00|₹299/).first()).toBeVisible();
+    await expect(page.getByText(/₹1,999\.00|₹1,999/).first()).toBeVisible();
   });
 });

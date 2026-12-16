@@ -10,15 +10,16 @@ import type {
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   brand_name: "Trimitra Publication",
-  tagline: "Authentic Ayurvedic & BAMS Medical Literature",
+  tagline: "New NCISM Syllabus BAMS 1st Year Navigator Series (Marathi Medium)",
   author_name: "Trimitra Editorial & BAMS Author Team",
-  author_qualifications: "BAMS Scholar & Medical Author",
+  author_qualifications: "BAMS Scholars & Ayurvedic Educators",
   author_bio:
-    "Dedicated to crafting clear, exam-oriented, and clinically grounded Ayurvedic medical textbooks in English, Marathi, and Hindi for BAMS students, practitioners, and health-conscious readers across India.",
-  support_email: "support@trimitrapublication.in",
-  whatsapp_number: "919999999999",
-  support_phone: "+91 99999 99999",
-  address: "Pune, Maharashtra, India",
+    "Dedicated to crafting clear, exam-oriented, and clinically grounded Ayurvedic medical textbooks in Marathi and multilingual editions under the new NCISM BAMS syllabus for students and practitioners across India.",
+  support_email: "trimitrapublication@gmail.com",
+  whatsapp_number: "919665269059",
+  support_phone: "+91 96652 69059 / +91 91300 50847",
+  address:
+    "2nd Floor, Society Complex, Talegaon Dighe, Sangamner, Ahilyanagar, Maharashtra - 422611",
   gst_rate_percent: 0,
   flat_shipping_fee: 50,
   free_shipping_threshold: 999,
@@ -36,6 +37,8 @@ export const DEFAULT_BAMS_CATEGORIES: Category[] = [
   { id: "panchakarma", name: "Panchakarma", slug: "panchakarma", description: "Purification therapies and clinical protocols.", display_order: 8, is_active: true, created_at: "" },
   { id: "shalya-tantra", name: "Shalya Tantra", slug: "shalya-tantra", description: "Ayurvedic surgical science and wound care.", display_order: 9, is_active: true, created_at: "" },
   { id: "shalakya-tantra", name: "Shalakya Tantra", slug: "shalakya-tantra", description: "ENT, ophthalmology, and supraclavicular clinical texts.", display_order: 10, is_active: true, created_at: "" },
+  { id: "padartha-vigyan", name: "Padartha Vigyan", slug: "padartha-vigyan", description: "Ayurvedic philosophy, Darshana, and NCISM BAMS 1st Year Padartha Vigyan.", display_order: 11, is_active: true, created_at: "" },
+  { id: "sanskrit", name: "Sanskrit", slug: "sanskrit", description: "Ayurvedic Sanskrit grammar, Sandhi, Samasa, and Samhita comprehension.", display_order: 12, is_active: true, created_at: "" },
 ];
 
 export async function getSiteSettings(): Promise<SiteSettings> {

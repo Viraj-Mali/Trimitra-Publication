@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
@@ -78,13 +79,14 @@ export default function CartPage() {
                 key={`${item.type}-${item.id}`}
                 className="flex flex-col gap-4 rounded-2xl border border-beige-300 bg-white p-4 shadow-sm sm:flex-row sm:items-center"
               >
-                <div className="h-24 w-20 shrink-0 overflow-hidden rounded-lg bg-beige-100">
+                <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-lg bg-beige-100">
                   {item.image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <Image
                       src={item.image_url}
                       alt={item.title}
-                      className="h-full w-full object-cover"
+                      fill
+                      sizes="80px"
+                      className="object-cover"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center bg-navy-900 p-2 text-center text-[10px] font-semibold text-beige-100">

@@ -1,9 +1,9 @@
 export const publicEnv = {
   appName: process.env.NEXT_PUBLIC_APP_NAME || "Trimitra Publication",
   appUrl: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919999999999",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919665269059",
   supportEmail:
-    process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@trimitrapublication.in",
+    process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "trimitrapublication@gmail.com",
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "",
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
   razorpayKeyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "",
@@ -24,12 +24,12 @@ export function getServerEnv() {
     shiprocketPassword: process.env.SHIPROCKET_API_PASSWORD || "",
     shiprocketPickupLocation:
       process.env.SHIPROCKET_PICKUP_LOCATION || "Primary",
-    shiprocketPickupPincode: process.env.SHIPROCKET_PICKUP_PINCODE || "411001",
+    shiprocketPickupPincode: process.env.SHIPROCKET_PICKUP_PINCODE || "422611",
     shiprocketWebhookSecret: process.env.SHIPROCKET_WEBHOOK_SECRET || "",
     resendApiKey: process.env.RESEND_API_KEY || "",
     emailFrom:
       process.env.EMAIL_FROM ||
-      "Trimitra Publication <orders@trimitrapublication.in>",
+      "Trimitra Publication <trimitrapublication@gmail.com>",
     appSecret: process.env.APP_SECRET || "",
   };
 }

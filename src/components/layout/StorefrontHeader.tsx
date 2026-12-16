@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  BookOpen,
   Menu,
   Search,
   ShoppingBag,
@@ -58,8 +58,15 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
           href="/"
           className="flex shrink-0 items-center gap-2.5 text-navy-900 hover:opacity-90"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-navy-900 text-beige-100 shadow-sm">
-            <BookOpen className="h-5 w-5" aria-hidden="true" />
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-sm ring-1 ring-beige-300">
+            <Image
+              src="/brand/trimitra-logo.png"
+              alt={`${brandName} logo`}
+              width={40}
+              height={40}
+              priority
+              className="h-full w-full object-contain"
+            />
           </span>
           <span className="flex flex-col leading-tight">
             <span className="font-serif text-lg font-bold tracking-tight text-navy-900 sm:text-xl">

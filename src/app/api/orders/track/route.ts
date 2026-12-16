@@ -60,8 +60,16 @@ export async function GET(request: NextRequest) {
     state?: string;
   };
 
+  const normalizePhone10 = (value: string | undefined) => {
+    const digits = (value ?? "").replace(/\D/g, "");
+    return digits.length >= 10 ? digits.slice(-10) : digits;
+  };
+
+  const contactPhone = normalizePhone10(contact);
+  const savedPhone = normalizePhone10(addr?.phone);
+
   const emailMatches = addr?.email?.toLowerCase() === contact;
-  const phoneMatches = addr?.phone === contact.replace(/\D/g, "");
+  const phoneMatches = Boolean(contactPhone && savedPhone && contactPhone === savedPhone);
 
   if (!emailMatches && !phoneMatches) {
     return NextResponse.json(

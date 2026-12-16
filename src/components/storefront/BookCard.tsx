@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookOpen, Eye, ShoppingBag, Zap } from "lucide-react";
@@ -20,7 +21,11 @@ export function BookCard({ book }: { book: Book }) {
     book.book_images?.[0]?.image_url ||
     null;
 
-  const stock = book.inventory?.available_stock ?? 0;
+  const stock = Math.max(
+    0,
+    (book.inventory?.available_stock ?? 0) -
+      (book.inventory?.reserved_stock ?? 0)
+  );
   const inStock = stock > 0;
   const hasDiscount = Number(book.mrp) > Number(book.selling_price);
 
@@ -57,11 +62,12 @@ export function BookCard({ book }: { book: Book }) {
         className="relative block aspect-[3/4] w-full overflow-hidden bg-beige-100"
       >
         {primaryImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={primaryImage}
             alt={`Cover of ${book.title}`}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-cover transition duration-300 group-hover:scale-[1.02]"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-navy-900 to-navy-800 p-6 text-center text-beige-100">

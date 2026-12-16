@@ -1,30 +1,44 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
   Award,
   BookOpen,
-  Languages,
+  Layers,
+  MessageCircle,
   ShieldCheck,
   Truck,
 } from "lucide-react";
 import {
   getActiveCategories,
+  getActiveCombos,
   getBooks,
   getSiteSettings,
 } from "@/lib/data/storefront";
 import { BookCard } from "@/components/storefront/BookCard";
-import { isSupabaseConfigured } from "@/lib/env";
+import { ComboCard } from "@/components/storefront/ComboCard";
+import { formatINR } from "@/lib/utils/format";
 
 async function HomeContent() {
-  const [settings, categories, featuredBooks, allBooks] = await Promise.all([
-    getSiteSettings(),
-    getActiveCategories(),
-    getBooks({ featuredOnly: true, limit: 8 }),
-    getBooks({ limit: 10 }),
-  ]);
+  const [settings, categories, featuredBooks, allBooks, combos] =
+    await Promise.all([
+      getSiteSettings(),
+      getActiveCategories(),
+      getBooks({ featuredOnly: true, limit: 8 }),
+      getBooks({ limit: 10 }),
+      getActiveCombos(),
+    ]);
 
   const showcaseBooks = featuredBooks.length > 0 ? featuredBooks : allBooks;
+  const heroCovers = showcaseBooks.slice(0, 3);
+  const featuredCombo = combos[0] ?? null;
+  const comboMrp = featuredCombo
+    ? (featuredCombo.combo_items ?? []).reduce(
+        (sum, ci) => sum + Number(ci.book?.mrp ?? 0) * ci.quantity,
+        0
+      )
+    : 2793;
 
   return (
     <div>
@@ -62,36 +76,84 @@ async function HomeContent() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-beige-300/20 bg-white/10 p-6 backdrop-blur-sm">
-              <p className="font-serif text-lg font-bold text-beige-100">
-                Why Students &amp; Practitioners Choose {settings.brand_name}
-              </p>
-              <ul className="mt-4 space-y-3 text-sm text-beige-200">
-                <li className="flex items-start gap-2.5">
-                  <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" aria-hidden="true" />
-                  <span>
-                    Curriculum-aligned BAMS volumes with sample PDF previews before you buy.
+            <div className="rounded-2xl border border-beige-300/20 bg-white/10 p-5 backdrop-blur-sm sm:p-6">
+              {heroCovers.length > 0 ? (
+                <div className="grid grid-cols-3 gap-3">
+                  {heroCovers.map((book, idx) => {
+                    const img =
+                      book.book_images?.find((i) => i.is_primary)?.image_url ||
+                      book.book_images?.[0]?.image_url;
+                    return (
+                      <Link
+                        key={book.id}
+                        href={`/books/${book.slug}`}
+                        className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-beige-200/30 bg-navy-950 shadow-lg transition hover:-translate-y-1"
+                      >
+                        {img ? (
+                          <Image
+                            src={img}
+                            alt={book.title}
+                            fill
+                            priority={idx === 0}
+                            fetchPriority={idx === 0 ? "high" : undefined}
+                            sizes="(max-width: 1024px) 28vw, 140px"
+                            className="object-cover transition duration-300 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex h-full items-center justify-center p-2 text-center text-xs font-semibold text-beige-100">
+                            {book.title}
+                          </div>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="flex items-center justify-center py-6">
+                  <Image
+                    src="/brand/trimitra-logo.png"
+                    alt={settings.brand_name}
+                    width={160}
+                    height={160}
+                    priority
+                    className="rounded-2xl bg-white p-3 shadow-md"
+                  />
+                </div>
+              )}
+
+              <div className="mt-4 rounded-xl border border-gold-500/40 bg-navy-950/70 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold-500">
+                    <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                    7-Book BAMS 1st Year Set
                   </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Languages className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" aria-hidden="true" />
-                  <span>
-                    Published across English, Marathi, Hindi, and Sanskrit editions.
+                  <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-200">
+                    Save {formatINR(Math.max(0, comboMrp - Number(featuredCombo?.combo_price ?? 1999)))}
                   </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" aria-hidden="true" />
-                  <span>
-                    Verified Razorpay online checkout (UPI, Google Pay, PhonePe, Cards, Net Banking).
+                </div>
+                <div className="mt-2 flex items-baseline gap-2.5">
+                  <span className="text-2xl font-bold text-white">
+                    {formatINR(featuredCombo?.combo_price ?? 1999)}
                   </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Truck className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" aria-hidden="true" />
-                  <span>
-                    Tracked pan-India courier shipping with live AWB tracking links.
+                  <span className="text-sm text-beige-300 line-through">
+                    {formatINR(comboMrp || 2793)}
                   </span>
-                </li>
-              </ul>
+                  <span className="text-xs text-beige-200">
+                    • Each book {formatINR(299)} (MRP {formatINR(399)})
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-beige-200">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-gold-500" aria-hidden="true" />
+                  Razorpay Verified
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Truck className="h-4 w-4 text-gold-500" aria-hidden="true" />
+                  Free Shipping on Combos
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -133,26 +195,67 @@ async function HomeContent() {
           <div className="mt-8 rounded-2xl border border-dashed border-beige-300 bg-white p-8 text-center">
             <BookOpen className="mx-auto h-10 w-10 text-navy-700" aria-hidden="true" />
             <h3 className="mt-3 font-serif text-lg font-bold text-navy-900">
-              {isSupabaseConfigured()
-                ? "Catalog Ready for Your 10 BAMS Books"
-                : "Connect Supabase to Publish Your 10 Books"}
+              New Printed Editions Restocking Soon
             </h3>
             <p className="mx-auto mt-2 max-w-xl text-sm text-muted">
-              {isSupabaseConfigured()
-                ? "Sign in to the Admin Dashboard to upload your book covers, descriptions, prices, stock quantities, and sample PDFs."
-                : "Add your NEXT_PUBLIC_SUPABASE_URL and keys in .env.local, run the SQL migrations in supabase/migrations/, and upload your books from the Admin Dashboard."}
+              Our NCISM BAMS Navigator volumes are temporarily being updated. Message us on WhatsApp or send an inquiry for immediate student &amp; college bulk orders.
             </p>
-            <div className="mt-5 flex justify-center gap-3">
-              <Link
-                href="/admin/books/new"
-                className="inline-flex min-h-11 items-center rounded-lg bg-navy-900 px-5 text-sm font-semibold text-white hover:bg-navy-800"
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <a
+                href={`https://wa.me/${settings.whatsapp_number.replace(/\D/g, "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white hover:bg-emerald-800"
               >
-                Open Admin Book Manager
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span>Order via WhatsApp</span>
+              </a>
+              <Link
+                href="/contact"
+                className="inline-flex min-h-11 items-center rounded-lg border border-beige-300 bg-beige-50 px-5 text-sm font-semibold text-navy-900 hover:bg-beige-200"
+              >
+                Contact Publisher
               </Link>
             </div>
           </div>
         )}
       </section>
+
+      {/* Complete BAMS Combo Spotlight */}
+      {combos.length > 0 && (
+        <section
+          aria-labelledby="combo-spotlight-heading"
+          className="border-t border-beige-300 bg-white py-12"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2
+                  id="combo-spotlight-heading"
+                  className="font-serif text-2xl font-bold text-navy-900 sm:text-3xl"
+                >
+                  Complete BAMS Combo Value Sets
+                </h2>
+                <p className="mt-1 text-sm text-muted">
+                  Save more when you order the full NCISM 1st Year Navigator 7-book bundle together.
+                </p>
+              </div>
+              <Link
+                href="/combos"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4 hover:text-navy-700"
+              >
+                <span>View All Combos</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="mt-8 grid gap-6 lg:grid-cols-2">
+              {combos.slice(0, 2).map((combo) => (
+                <ComboCard key={combo.id} combo={combo} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* BAMS Categories Grid */}
       <section

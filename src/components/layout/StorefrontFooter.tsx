@@ -1,17 +1,18 @@
+import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { CopyrightYear } from "@/components/layout/CopyrightYear";
 import type { SiteSettings } from "@/types/database";
 
 const BAMS_QUICK_CATEGORIES = [
+  { name: "Padartha Vigyan", slug: "padartha-vigyan" },
+  { name: "Sanskrit", slug: "sanskrit" },
   { name: "Samhita", slug: "samhita" },
-  { name: "Rachana Sharir", slug: "rachana-sharir" },
   { name: "Kriya Sharir", slug: "kriya-sharir" },
+  { name: "Rachana Sharir", slug: "rachana-sharir" },
   { name: "Dravyaguna", slug: "dravyaguna" },
-  { name: "Rasashastra", slug: "rasashastra" },
   { name: "Kayachikitsa", slug: "kayachikitsa" },
   { name: "Panchakarma", slug: "panchakarma" },
-  { name: "Shalya Tantra", slug: "shalya-tantra" },
 ];
 
 const LEGAL_LINKS = [
@@ -30,8 +31,14 @@ export function StorefrontFooter({ settings }: { settings: SiteSettings }) {
           {/* Brand Column */}
           <div className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-beige-100 text-navy-950">
-                <BookOpen className="h-5 w-5" aria-hidden="true" />
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1 shadow-sm">
+                <Image
+                  src="/brand/trimitra-logo.png"
+                  alt={`${settings.brand_name} logo`}
+                  width={44}
+                  height={44}
+                  className="h-full w-full object-contain"
+                />
               </span>
               <div>
                 <p className="font-serif text-lg font-bold text-white">
