@@ -12,6 +12,7 @@
    - `supabase/migrations/002_storage_and_rpcs.sql`
    - `supabase/migrations/003_production_hardening.sql`
    - `supabase/migrations/004_email_notifications.sql`
+   - `supabase/migrations/005_security_and_performance_hardening.sql`
    - `supabase/seed.sql`
 3. Verify Storage buckets `book-covers` (public, 5 MB limit) and `sample-pdfs` (public, 15 MB limit) exist under **Storage → Buckets**.
 4. **Auth Redirect URLs** (**Authentication → URL Configuration**):
@@ -44,7 +45,7 @@ Add every variable from `.env.example` in **Vercel Project → Settings → Envi
   - `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_ALERT_EMAIL`
   - `CRON_SECRET`, `APP_SECRET`
 - **Custom Domain & HTTPS**: Attach domain under **Vercel → Domains** (automatic TLS/HTTPS + HSTS enabled in `next.config.ts`).
-- **Vercel Cron**: `vercel.json` schedules `/api/cron/release-reservations` every 15 minutes using `CRON_SECRET`.
+- **Vercel Cron**: `vercel.json` schedules `/api/cron/release-reservations` daily (`0 0 * * *`, Hobby-tier compatible) using `CRON_SECRET`; expired stock reservations are also released automatically during every new checkout in `create-order` / `reserve_stock_for_order`.
 
 ---
 
