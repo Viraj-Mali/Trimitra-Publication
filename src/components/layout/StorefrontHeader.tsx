@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -37,6 +37,12 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
   const pathname = usePathname();
   const router = useRouter();
   const { totalCount, hydrated, openDrawer } = useCart();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const showCount = mounted && hydrated && totalCount > 0;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -141,12 +147,12 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
           <button
             type="button"
             onClick={openDrawer}
-            aria-label={`Shopping cart${hydrated && totalCount > 0 ? `, ${totalCount} items` : ""}`}
+            aria-label={`Shopping cart${showCount ? `, ${totalCount} items` : ""}`}
             className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-beige-300 bg-beige-50 px-3 text-sm font-semibold text-navy-900 transition hover:bg-beige-200"
           >
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Cart</span>
-            {hydrated && totalCount > 0 && (
+            {showCount && (
               <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-navy-900 px-1.5 py-0.5 text-[11px] font-bold text-white">
                 {totalCount}
               </span>

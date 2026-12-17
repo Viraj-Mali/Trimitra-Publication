@@ -14,7 +14,6 @@ async function StorefrontFooterSlot() {
   return (
     <>
       <StorefrontFooter settings={settings} />
-      <CartDrawer freeShippingThreshold={settings.free_shipping_threshold} />
       <WhatsAppButton whatsappNumber={settings.whatsapp_number} />
     </>
   );
@@ -55,6 +54,7 @@ export default function StorefrontLayout({
       <main id="main-content" tabIndex={-1} className="flex-1">
         {children}
       </main>
+      <CartDrawer />
       <Suspense fallback={<div className="h-48 bg-navy-950" />}>
         <StorefrontFooterSlot />
       </Suspense>

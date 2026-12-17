@@ -203,5 +203,20 @@ test.describe("Live Server Security Headers & API Guards", () => {
     await expect(page.getByRole("heading", { name: /Your Cart \(1\)/i })).toBeVisible();
     await page.getByRole("button", { name: "Close cart drawer" }).click();
     await expect(page.getByRole("heading", { name: /Your Cart \(1\)/i })).toBeHidden();
+
+    // Reload with populated cart in localStorage and verify zero hydration/console errors
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(
+      page.getByRole("button", { name: "Shopping cart, 1 items" })
+    ).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
   });
 });

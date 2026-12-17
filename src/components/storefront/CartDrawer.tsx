@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -28,11 +28,21 @@ export function CartDrawer({
     items,
     totalCount,
     subtotal,
+    hydrated,
     drawerOpen,
     closeDrawer,
     updateQuantity,
     removeItem,
   } = useCart();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const ready = mounted && hydrated;
+  const safeItems = ready ? items : [];
+  const safeCount = ready ? totalCount : 0;
+  const safeSubtotal = ready ? subtotal : 0;
 
   useEffect(() => {
     const el = dialogRef.current;
@@ -74,8 +84,8 @@ export function CartDrawer({
   }, []);
 
   const threshold = Math.max(1, freeShippingThreshold);
-  const remainingForFree = Math.max(0, threshold - subtotal);
-  const progressPct = Math.min(100, Math.round((subtotal / threshold) * 100));
+  const remainingForFree = Math.max(0, threshold - safeSubtotal);
+  const progressPct = Math.min(100, Math.round((safeSubtotal / threshold) * 100));
 
   return (
     <dialog
@@ -94,7 +104,7 @@ export function CartDrawer({
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-5 w-5 text-navy-900" aria-hidden="true" />
             <h1 id="cart-drawer-title" className="font-serif text-lg font-bold">
-              Your Cart ({totalCount})
+              Your Cart ({safeCount})
             </h1>
           </div>
           <button
@@ -109,7 +119,7 @@ export function CartDrawer({
 
         {/* Free shipping progress */}
         <div className="border-b border-beige-200 bg-beige-50 px-5 py-3">
-          {remainingForFree === 0 && subtotal > 0 ? (
+          {remainingForFree === 0 && safeSubtotal > 0 ? (
             <p className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>You unlocked FREE Pan-India Courier Shipping!</span>
@@ -133,7 +143,7 @@ export function CartDrawer({
 
         {/* Cart items */}
         <div className="flex-1 overflow-y-auto px-5 py-4">
-          {items.length === 0 ? (
+          {safeItems.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <ShoppingBag className="h-12 w-12 text-beige-300" aria-hidden="true" />
               <p className="mt-3 font-serif text-lg font-bold text-navy-900">
@@ -161,7 +171,7 @@ export function CartDrawer({
             </div>
           ) : (
             <ul className="space-y-3">
-              {items.map((item) => (
+              {safeItems.map((item) => (
                 <li
                   key={`${item.type}-${item.id}`}
                   className="flex gap-3 rounded-xl border border-beige-200 bg-beige-50/50 p-3"
@@ -242,12 +252,12 @@ export function CartDrawer({
         </div>
 
         {/* Footer */}
-        {items.length > 0 && (
+        {safeItems.length > 0 && (
           <div className="border-t border-beige-200 bg-white px-5 py-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-muted">Subtotal</span>
               <span className="text-xl font-bold text-navy-900">
-                {formatINR(subtotal)}
+                {formatINR(safeSubtotal)}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2">
