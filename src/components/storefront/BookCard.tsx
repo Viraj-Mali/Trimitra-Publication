@@ -51,12 +51,12 @@ export function BookCard({ book }: { book: Book }) {
 
   const handleBuyNow = () => {
     if (!inStock) return;
-    addItem(buildCartPayload(), 1);
+    addItem(buildCartPayload(), 1, false);
     router.push("/checkout");
   };
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-beige-300 bg-white shadow-sm transition hover:border-navy-700 hover:shadow-md">
+    <article className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-beige-300/90 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-navy-700 hover:shadow-md sm:rounded-2xl">
       <Link
         href={`/books/${book.slug}`}
         className="relative block aspect-[3/4] w-full overflow-hidden bg-beige-100"
@@ -66,84 +66,74 @@ export function BookCard({ book }: { book: Book }) {
             src={primaryImage}
             alt={`Cover of ${book.title}`}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover transition duration-300 group-hover:scale-[1.02]"
+            sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 24vw"
+            className="object-cover transition duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-navy-900 to-navy-800 p-6 text-center text-beige-100">
-            <BookOpen className="mb-3 h-10 w-10 text-gold-500" aria-hidden="true" />
-            <p className="font-serif text-base font-bold leading-snug line-clamp-3">
+          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-navy-900 to-navy-800 p-4 text-center text-beige-100 sm:p-6">
+            <BookOpen className="mb-2 h-8 w-8 text-gold-500 sm:mb-3 sm:h-10 sm:w-10" aria-hidden="true" />
+            <p className="font-serif text-sm font-bold leading-snug line-clamp-3 sm:text-base">
               {book.title}
             </p>
-            <p className="mt-2 text-xs text-beige-300">{book.author_name}</p>
           </div>
         )}
 
         {hasDiscount && book.discount_percent > 0 && (
-          <span className="absolute left-3 top-3 rounded-full bg-gold-600 px-2.5 py-1 text-xs font-bold text-white shadow">
+          <span className="absolute left-2 top-2 rounded-full bg-gold-600 px-2 py-0.5 text-[10px] font-bold text-white shadow sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-xs">
             {book.discount_percent}% OFF
           </span>
         )}
         {!inStock && (
-          <span className="absolute right-3 top-3 rounded-full bg-rose-700 px-2.5 py-1 text-xs font-bold text-white shadow">
+          <span className="absolute right-2 top-2 rounded-full bg-rose-700 px-2 py-0.5 text-[10px] font-bold text-white shadow sm:right-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-xs">
             Out of Stock
           </span>
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-navy-700">
-          {book.category?.name && (
-            <span className="rounded bg-beige-100 px-2 py-0.5 text-navy-900">
-              {book.category.name}
-            </span>
-          )}
-          <span className="rounded bg-navy-900/5 px-2 py-0.5 text-navy-800">
-            {book.language}
-          </span>
-        </div>
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-gold-600 sm:text-[11px]">
+          {[book.category?.name, book.language].filter(Boolean).join(" • ")}
+        </p>
 
-        <h2 className="mt-2 font-serif text-lg font-bold leading-snug text-navy-900">
+        <h2 className="mt-1 line-clamp-2 font-serif text-sm font-bold leading-snug text-navy-900 sm:text-base">
           <Link href={`/books/${book.slug}`} className="hover:underline">
             {book.title}
           </Link>
         </h2>
-        <p className="mt-1 text-xs font-medium text-muted">
-          By {book.author_name}
-        </p>
-        <p className="mt-2 line-clamp-2 text-sm text-navy-800/90">
+
+        <p className="mt-1.5 hidden text-xs text-muted sm:line-clamp-2 sm:block">
           {book.description}
         </p>
 
-        <div className="mt-auto pt-4">
-          <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold text-navy-900">
+        <div className="mt-auto pt-3">
+          <div className="flex items-baseline gap-1.5 sm:gap-2">
+            <span className="text-base font-bold text-navy-900 sm:text-xl">
               {formatINR(book.selling_price)}
             </span>
             {hasDiscount && (
-              <span className="text-sm text-muted line-through">
+              <span className="text-xs text-muted line-through sm:text-sm">
                 {formatINR(book.mrp)}
               </span>
             )}
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="mt-2.5 grid grid-cols-1 gap-1.5 sm:mt-3 sm:grid-cols-2 sm:gap-2">
             <button
               type="button"
               disabled={!inStock}
               onClick={handleAddToCart}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-navy-900 bg-white px-3 text-xs font-semibold text-navy-900 transition hover:bg-beige-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-navy-900 bg-white px-2.5 text-xs font-semibold text-navy-900 transition hover:bg-beige-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-              <span>{addedFeedback ? "Added!" : "Add to Cart"}</span>
+              <ShoppingBag className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+              <span>{addedFeedback ? "Added!" : inStock ? "Add to Cart" : "Sold Out"}</span>
             </button>
             <button
               type="button"
               disabled={!inStock}
               onClick={handleBuyNow}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-navy-900 px-3 text-xs font-semibold text-white transition hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="hidden min-h-11 items-center justify-center gap-1.5 rounded-lg bg-navy-900 px-2.5 text-xs font-semibold text-white transition hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex"
             >
-              <Zap className="h-4 w-4" aria-hidden="true" />
+              <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Buy Now</span>
             </button>
           </div>

@@ -146,7 +146,7 @@ export function ComboCard({ combo }: { combo: Combo }) {
             type="button"
             disabled={!inStock}
             onClick={() => {
-              addItem(payload, 1);
+              addItem(payload, 1, false);
               router.push("/checkout");
             }}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-navy-900 px-3 text-xs font-semibold text-white hover:bg-navy-800 disabled:opacity-50"

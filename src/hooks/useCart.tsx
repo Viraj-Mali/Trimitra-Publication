@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useSyncExternalStore } from "react";
+import React, { createContext, useContext, useState, useSyncExternalStore } from "react";
 
 export interface CartItem {
   type: "book" | "combo";
@@ -22,7 +22,14 @@ interface CartContextValue {
   subtotal: number;
   totalWeightGrams: number;
   hydrated: boolean;
-  addItem: (item: Omit<CartItem, "quantity">, qty?: number) => void;
+  drawerOpen: boolean;
+  openDrawer: () => void;
+  closeDrawer: () => void;
+  addItem: (
+    item: Omit<CartItem, "quantity">,
+    qty?: number,
+    openDrawerOnAdd?: boolean
+  ) => void;
   updateQuantity: (type: "book" | "combo", id: string, quantity: number) => void;
   removeItem: (type: "book" | "combo", id: string) => void;
   clearCart: () => void;
@@ -96,8 +103,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     () => true,
     () => false
   );
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const addItem = (item: Omit<CartItem, "quantity">, qty = 1) => {
+  const openDrawer = () => setDrawerOpen(true);
+  const closeDrawer = () => setDrawerOpen(false);
+
+  const addItem = (
+    item: Omit<CartItem, "quantity">,
+    qty = 1,
+    openDrawerOnAdd = true
+  ) => {
     const current = readCartSnapshot();
     const idx = current.findIndex(
       (p) => p.type === item.type && p.id === item.id
@@ -112,6 +127,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         quantity: Math.min(maxAllowed, existing.quantity + qty),
       };
       writeCart(next);
+      if (openDrawerOnAdd) setDrawerOpen(true);
       return;
     }
 
@@ -122,6 +138,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         quantity: Math.min(maxAllowed, Math.max(1, qty)),
       },
     ]);
+    if (openDrawerOnAdd) setDrawerOpen(true);
   };
 
   const updateQuantity = (
@@ -173,6 +190,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         subtotal,
         totalWeightGrams,
         hydrated,
+        drawerOpen,
+        openDrawer,
+        closeDrawer,
         addItem,
         updateQuantity,
         removeItem,

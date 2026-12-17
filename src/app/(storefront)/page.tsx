@@ -168,6 +168,43 @@ async function HomeContent() {
         </div>
       </section>
 
+      {/* Immediate Trust & Value Strip */}
+      <section
+        aria-label="Storefront highlights"
+        className="border-b border-beige-300 bg-white"
+      >
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-4 text-xs sm:px-6 lg:grid-cols-4 lg:gap-6 lg:px-8 sm:text-sm">
+          <div className="flex items-center gap-2.5">
+            <Award className="h-5 w-5 shrink-0 text-gold-600" aria-hidden="true" />
+            <div>
+              <p className="font-semibold text-navy-900">NCISM 1st Year Syllabus</p>
+              <p className="text-[11px] text-muted">Marathi Medium Navigator Series</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <Truck className="h-5 w-5 shrink-0 text-gold-600" aria-hidden="true" />
+            <div>
+              <p className="font-semibold text-navy-900">Free Shipping ≥ ₹999</p>
+              <p className="text-[11px] text-muted">Tracked Pan-India Courier</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="h-5 w-5 shrink-0 text-gold-600" aria-hidden="true" />
+            <div>
+              <p className="font-semibold text-navy-900">100% Secure Checkout</p>
+              <p className="text-[11px] text-muted">UPI, GPay, PhonePe &amp; Cards</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <BookOpen className="h-5 w-5 shrink-0 text-gold-600" aria-hidden="true" />
+            <div>
+              <p className="font-semibold text-navy-900">Direct Publisher Price</p>
+              <p className="text-[11px] text-muted">Save 28% on 7-Book Bundle</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Published Books Showcase */}
       <section
         aria-labelledby="books-showcase-heading"
@@ -195,7 +232,7 @@ async function HomeContent() {
         </div>
 
         {showcaseBooks.length > 0 ? (
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
             {showcaseBooks.map((book) => (
               <BookCard key={book.id} book={book} />
             ))}
@@ -288,19 +325,15 @@ async function HomeContent() {
             </p>
           </div>
 
-          <div className="mt-7 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+          <div className="mt-6 flex flex-wrap gap-2.5">
             {categories.map((cat) => (
               <Link
                 key={cat.id}
                 href={`/books?category=${encodeURIComponent(cat.slug)}`}
-                className="flex flex-col justify-between rounded-xl border border-beige-300 bg-white p-4 transition hover:border-navy-800 hover:shadow-sm"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-beige-300 bg-white px-4 py-2 text-sm font-semibold text-navy-900 shadow-xs transition hover:border-navy-800 hover:bg-navy-900 hover:text-white"
               >
-                <span className="font-serif text-base font-bold text-navy-900">
-                  {cat.name}
-                </span>
-                <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-gold-600">
-                  Explore books <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                </span>
+                <span>{cat.name}</span>
+                <ArrowRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
               </Link>
             ))}
           </div>

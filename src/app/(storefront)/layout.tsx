@@ -6,6 +6,7 @@ import { getSiteSettings } from "@/lib/data/storefront";
 import { StorefrontHeader } from "@/components/layout/StorefrontHeader";
 import { HeaderSessionActions } from "@/components/layout/HeaderSessionActions";
 import { StorefrontFooter } from "@/components/layout/StorefrontFooter";
+import { CartDrawer } from "@/components/storefront/CartDrawer";
 import { WhatsAppButton } from "@/components/storefront/WhatsAppButton";
 
 async function StorefrontFooterSlot() {
@@ -13,6 +14,7 @@ async function StorefrontFooterSlot() {
   return (
     <>
       <StorefrontFooter settings={settings} />
+      <CartDrawer freeShippingThreshold={settings.free_shipping_threshold} />
       <WhatsAppButton whatsappNumber={settings.whatsapp_number} />
     </>
   );

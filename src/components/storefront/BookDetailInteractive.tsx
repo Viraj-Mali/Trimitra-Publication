@@ -90,7 +90,7 @@ export function BookDetailInteractive({
 
   const handleBuyNow = () => {
     if (!inStock) return;
-    addItem(buildPayload(), quantity);
+    addItem(buildPayload(), quantity, false);
     router.push("/checkout");
   };
 

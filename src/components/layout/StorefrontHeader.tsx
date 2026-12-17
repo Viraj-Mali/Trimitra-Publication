@@ -19,20 +19,24 @@ interface StorefrontHeaderProps {
   userSlot: React.ReactNode;
 }
 
-const NAV_LINKS = [
+const DESKTOP_NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/books", label: "All Books" },
   { href: "/combos", label: "Combo Offers" },
   { href: "/about-author", label: "About Author" },
-  { href: "/track-order", label: "Track Order" },
   { href: "/contact", label: "Contact" },
+];
+
+const MOBILE_NAV_LINKS = [
+  ...DESKTOP_NAV_LINKS,
+  { href: "/track-order", label: "Track Order" },
   { href: "/faq", label: "FAQ" },
 ];
 
 export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { totalCount, hydrated } = useCart();
+  const { totalCount, hydrated, openDrawer } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -56,7 +60,7 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
         {/* Brand */}
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2.5 text-navy-900 hover:opacity-90"
+          className="flex min-w-0 items-center gap-2.5 text-navy-900 hover:opacity-90"
         >
           <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-sm ring-1 ring-beige-300">
             <Image
@@ -79,8 +83,8 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
         </Link>
 
         {/* Desktop Nav */}
-        <nav aria-label="Primary" className="hidden items-center gap-0.5 xl:flex xl:gap-1">
-          {NAV_LINKS.map((link) => {
+        <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex lg:gap-1">
+          {DESKTOP_NAV_LINKS.map((link) => {
             const isActive =
               link.href === "/"
                 ? pathname === "/"
@@ -107,11 +111,11 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
           <Link
             href="/books"
             aria-label="Search books"
-            className="hidden min-h-11 min-w-11 items-center justify-center rounded-lg border border-beige-300 bg-beige-50 text-navy-900 transition hover:bg-beige-200 xl:inline-flex 2xl:hidden"
+            className="hidden min-h-11 min-w-11 items-center justify-center rounded-lg border border-beige-300 bg-beige-50 text-navy-900 transition hover:bg-beige-200 sm:inline-flex xl:hidden"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
           </Link>
-          <search className="hidden 2xl:block">
+          <search className="hidden xl:block">
             <form onSubmit={handleSearch} className="relative">
               <label htmlFor="header-book-search" className="visually-hidden">
                 Search books
@@ -122,7 +126,7 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search BAMS books..."
-                className="w-48 rounded-lg border border-beige-300 bg-beige-50 py-2 pl-3 pr-9 text-sm text-navy-900 placeholder:text-muted focus:border-navy-800 focus:bg-white"
+                className="w-44 rounded-lg border border-beige-300 bg-beige-50 py-2 pl-3 pr-9 text-sm text-navy-900 placeholder:text-muted focus:border-navy-800 focus:bg-white 2xl:w-56"
               />
               <button
                 type="submit"
@@ -134,8 +138,9 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
             </form>
           </search>
 
-          <Link
-            href="/cart"
+          <button
+            type="button"
+            onClick={openDrawer}
             aria-label={`Shopping cart${hydrated && totalCount > 0 ? `, ${totalCount} items` : ""}`}
             className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-beige-300 bg-beige-50 px-3 text-sm font-semibold text-navy-900 transition hover:bg-beige-200"
           >
@@ -146,7 +151,7 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
                 {totalCount}
               </span>
             )}
-          </Link>
+          </button>
 
           <div className="hidden sm:flex">{userSlot}</div>
 
@@ -156,7 +161,7 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
             aria-controls="mobile-primary-menu"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-beige-300 bg-white text-navy-900 xl:hidden"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-beige-300 bg-white text-navy-900 lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -171,7 +176,7 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
       {mobileOpen && (
         <div
           id="mobile-primary-menu"
-          className="border-t border-beige-200 bg-white px-4 py-4 xl:hidden"
+          className="border-t border-beige-200 bg-white px-4 py-4 lg:hidden"
         >
           <search className="mb-4">
             <form onSubmit={handleSearch} className="flex gap-2">
@@ -196,7 +201,7 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
           </search>
 
           <nav aria-label="Mobile" className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => {
+            {MOBILE_NAV_LINKS.map((link) => {
               const isActive =
                 link.href === "/"
                   ? pathname === "/"

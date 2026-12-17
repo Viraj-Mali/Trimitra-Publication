@@ -197,5 +197,11 @@ test.describe("Live Server Security Headers & API Guards", () => {
     await expect(page.getByText(/Padartha Vigyan Navigator/i).first()).toBeVisible();
     await expect(page.getByText(/₹299\.00|₹299/).first()).toBeVisible();
     await expect(page.getByText(/₹1,999\.00|₹1,999/).first()).toBeVisible();
+
+    // Slide-over Cart Drawer opens when adding a book
+    await page.getByRole("button", { name: "Add to Cart" }).first().click();
+    await expect(page.getByRole("heading", { name: /Your Cart \(1\)/i })).toBeVisible();
+    await page.getByRole("button", { name: "Close cart drawer" }).click();
+    await expect(page.getByRole("heading", { name: /Your Cart \(1\)/i })).toBeHidden();
   });
 });
