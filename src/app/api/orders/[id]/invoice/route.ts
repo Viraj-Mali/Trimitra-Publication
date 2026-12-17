@@ -41,6 +41,14 @@ export async function GET(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
+  // Only allow customers to generate invoices for paid orders
+  if (!session.isAdmin && order.payment_status !== "paid") {
+    return NextResponse.json(
+      { error: "Invoice is only available for paid orders." },
+      { status: 403 }
+    );
+  }
+
   const settings = await getSiteSettings();
   const pdfBytes = await generateOrderInvoicePdf(order as Order, settings);
 

@@ -32,7 +32,7 @@ export default function StorefrontLayout({
       >
         Skip to main content
       </a>
-      <Suspense fallback={<div className="h-24 border-b border-beige-300 bg-white" />}>
+      <Suspense fallback={<div className="h-[108px] border-b border-beige-300 bg-white" />}>
         <StorefrontHeader
           brandName={publicEnv.appName}
           userSlot={

@@ -4,7 +4,7 @@ import { getAuthSession } from "@/lib/auth/session";
 import { sendShippingUpdateEmail } from "@/lib/email";
 import { isShiprocketConfigured, isSupabaseAdminConfigured } from "@/lib/env";
 import { verifySameOrigin } from "@/lib/security/csrf";
-import { sanitizePlainText } from "@/lib/security/sanitize";
+import { isSafeHttpUrl, sanitizePlainText } from "@/lib/security/sanitize";
 import { bookShiprocketCourier } from "@/lib/shiprocket";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import type { Order } from "@/types/database";
@@ -14,7 +14,14 @@ const shipmentActionSchema = z.object({
   mode: z.enum(["shiprocket", "manual"]).default("shiprocket"),
   courier_name: z.string().trim().max(100).optional(),
   awb_number: z.string().trim().max(100).optional(),
-  tracking_url: z.string().trim().url().optional().or(z.literal("")),
+  tracking_url: z
+    .string()
+    .trim()
+    .refine((val) => val === "" || isSafeHttpUrl(val), {
+      message: "Tracking URL must be a valid http(s) URL",
+    })
+    .optional()
+    .or(z.literal("")),
 });
 
 export async function POST(request: NextRequest) {
@@ -87,8 +94,8 @@ export async function POST(request: NextRequest) {
         shiprocket_shipment_id: sr.shiprocketShipmentId,
         courier_name: sr.courierName,
         awb_number: sr.awbNumber,
-        tracking_url: sr.trackingUrl,
-        shipping_label_url: sr.shippingLabelUrl,
+        tracking_url: isSafeHttpUrl(sr.trackingUrl) ? sr.trackingUrl : null,
+        shipping_label_url: isSafeHttpUrl(sr.shippingLabelUrl) ? sr.shippingLabelUrl : null,
         delivery_status: "Booked / Ready to Ship",
         shipped_at: new Date().toISOString(),
       };

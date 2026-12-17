@@ -4,7 +4,11 @@ import {
   checkAndSendLowStockAlerts,
   sendOrderConfirmationEmail,
 } from "@/lib/email";
-import { isSupabaseAdminConfigured, publicEnv } from "@/lib/env";
+import {
+  isCommercialCheckoutEnabled,
+  isSupabaseAdminConfigured,
+  publicEnv,
+} from "@/lib/env";
 import { verifyRazorpaySignature } from "@/lib/razorpay";
 import { verifySameOrigin } from "@/lib/security/csrf";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
@@ -19,6 +23,17 @@ export async function POST(request: NextRequest) {
   const session = await getAuthSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (!isCommercialCheckoutEnabled()) {
+    return NextResponse.json(
+      {
+        error:
+          "Online payment verification is disabled while the store is in Test Mode.",
+        code: "LIVE_PAYMENTS_UNAVAILABLE",
+      },
+      { status: 503 }
+    );
   }
 
   if (!isSupabaseAdminConfigured()) {
@@ -106,7 +121,28 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const resultObj = rpcResult as { already_processed?: boolean } | null;
+  const resultObj = rpcResult as {
+    ok?: boolean;
+    conflict?: boolean;
+    reason?: string;
+    already_processed?: boolean;
+  } | null;
+
+  if (resultObj?.conflict || resultObj?.ok === false) {
+    logEvent("error", "payment.delayed_capture_conflict", {
+      orderId: order.id,
+      reason: resultObj?.reason || "stock_unavailable",
+    });
+    return NextResponse.json(
+      {
+        error:
+          "Payment was captured after your reservation expired and stock is no longer available. Your payment has been recorded for refund reconciliation.",
+        conflict: true,
+      },
+      { status: 409 }
+    );
+  }
+
   const addr = order.shipping_address_snapshot as {
     email?: string;
     full_name?: string;

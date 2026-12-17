@@ -40,7 +40,13 @@ async function CombosContent() {
           </Link>
         </div>
       ) : (
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div
+        className={
+          combos.length === 1
+            ? "@container mx-auto mt-8 max-w-4xl"
+            : "mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+        }
+      >
           {combos.map((combo) => (
             <ComboCard key={combo.id} combo={combo} />
           ))}

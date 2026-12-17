@@ -3,7 +3,11 @@ import {
   checkAndSendLowStockAlerts,
   sendOrderConfirmationEmail,
 } from "@/lib/email";
-import { isSupabaseAdminConfigured, publicEnv } from "@/lib/env";
+import {
+  isCommercialCheckoutEnabled,
+  isSupabaseAdminConfigured,
+  publicEnv,
+} from "@/lib/env";
 import { verifyRazorpayWebhookSignature } from "@/lib/razorpay";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { logEvent } from "@/lib/utils/logger";
@@ -52,6 +56,14 @@ export async function POST(request: NextRequest) {
 
   if (!rzpOrderId || !rzpPaymentId) {
     return NextResponse.json({ error: "Missing payment entity IDs" }, { status: 400 });
+  }
+
+  if (!isCommercialCheckoutEnabled()) {
+    logEvent("warn", "razorpay.test_mode_webhook_blocked", {
+      rzpOrderId,
+      rzpPaymentId,
+    });
+    return NextResponse.json({ ok: true, ignored: "test_mode_safeguard" });
   }
 
   const admin = createAdminSupabaseClient();
@@ -123,10 +135,35 @@ export async function POST(request: NextRequest) {
       orderId: paymentRow.order_id,
       error: rpcErr.message,
     });
+    // Allow Razorpay webhook retries to re-attempt after transient DB errors
+    await admin
+      .from("webhook_events")
+      .delete()
+      .eq("provider", "razorpay")
+      .eq("event_key", eventKey);
     return NextResponse.json({ error: "Failed to finalize order" }, { status: 500 });
   }
 
-  const resultObj = rpcResult as { already_processed?: boolean } | null;
+  const resultObj = rpcResult as {
+    ok?: boolean;
+    conflict?: boolean;
+    reason?: string;
+    already_processed?: boolean;
+  } | null;
+
+  if (resultObj?.conflict || resultObj?.ok === false) {
+    logEvent("error", "razorpay.delayed_capture_conflict", {
+      orderId: paymentRow.order_id,
+      rzpPaymentId,
+      reason: resultObj?.reason || "insufficient_stock_after_expiry",
+    });
+    return NextResponse.json({
+      ok: true,
+      conflict: true,
+      reconciliation_recorded: true,
+    });
+  }
+
   if (!resultObj?.already_processed) {
     const { data: order } = await admin
       .from("orders")

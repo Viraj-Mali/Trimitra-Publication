@@ -67,16 +67,18 @@ export function ContactForm() {
       )}
 
       {/* Honeypot field hidden from screen readers and keyboard focus */}
-      <input
-        type="text"
-        name="website"
-        tabIndex={-1}
-        aria-hidden="true"
-        autoComplete="off"
-        value={form.website}
-        onChange={(e) => setForm({ ...form, website: e.target.value })}
-        className="hidden"
-      />
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="cnt-website">Website</label>
+        <input
+          id="cnt-website"
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          value={form.website}
+          onChange={(e) => setForm({ ...form, website: e.target.value })}
+        />
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>

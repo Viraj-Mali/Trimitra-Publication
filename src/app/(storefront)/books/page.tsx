@@ -64,9 +64,9 @@ async function BooksCatalog({
           <form
             action="/books"
             method="GET"
-            className="grid gap-3 rounded-2xl border border-beige-300 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-12"
+            className="grid grid-cols-2 gap-2.5 rounded-2xl border border-beige-300 bg-white p-3 shadow-sm sm:gap-3 sm:p-4 lg:grid-cols-12"
           >
-            <div className="lg:col-span-5">
+            <div className="col-span-2 lg:col-span-5">
               <label htmlFor="catalog-q" className="mb-1 block text-xs font-semibold text-navy-900">
                 Search Books
               </label>
@@ -83,7 +83,7 @@ async function BooksCatalog({
               </div>
             </div>
 
-            <div className="lg:col-span-3">
+            <div className="col-span-1 lg:col-span-3">
               <label htmlFor="catalog-cat" className="mb-1 block text-xs font-semibold text-navy-900">
                 Category
               </label>
@@ -102,7 +102,7 @@ async function BooksCatalog({
               </select>
             </div>
 
-            <div className="lg:col-span-2">
+            <div className="col-span-1 lg:col-span-2">
               <label htmlFor="catalog-lang" className="mb-1 block text-xs font-semibold text-navy-900">
                 Language
               </label>
@@ -120,7 +120,7 @@ async function BooksCatalog({
               </select>
             </div>
 
-            <div className="lg:col-span-2 flex items-end gap-2">
+            <div className="col-span-2 flex items-end gap-2 lg:col-span-2">
               <div className="flex-1">
                 <label htmlFor="catalog-sort" className="mb-1 block text-xs font-semibold text-navy-900">
                   Sort

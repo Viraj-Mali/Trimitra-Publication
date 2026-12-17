@@ -6,12 +6,14 @@ import { ArrowLeft, CheckCircle2, Download, ExternalLink, Truck } from "lucide-r
 import { requireCustomerSession } from "@/lib/auth/session";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { formatDateIN, formatINR } from "@/lib/utils/format";
+import { isSafeHttpUrl } from "@/lib/security/sanitize";
 import {
   ORDER_STATUS_LABELS,
   OrderStatusBadge,
   PaymentStatusBadge,
 } from "@/components/ui/StatusBadge";
 import { ReturnRequestForm } from "@/components/orders/ReturnRequestForm";
+import { CancelOrderButton } from "@/components/orders/CancelOrderButton";
 import type { Order } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -128,7 +130,7 @@ async function OrderDetailContent({
                 <strong>Courier Status:</strong> {shipment.delivery_status}
               </p>
             )}
-            {shipment.tracking_url && (
+            {isSafeHttpUrl(shipment.tracking_url) && shipment.tracking_url && (
               <a
                 href={shipment.tracking_url}
                 target="_blank"
@@ -224,6 +226,17 @@ async function OrderDetailContent({
           <p className="text-muted">Email: {addr.email}</p>
         </section>
       </div>
+
+      {order.status === "new_order" &&
+        !shipment?.awb_number &&
+        !shipment?.shiprocket_shipment_id &&
+        !shipment?.shipped_at && (
+          <CancelOrderButton
+            orderId={order.id}
+            orderNumber={order.order_number}
+            isPaid={order.payment_status === "paid"}
+          />
+        )}
 
       {order.status === "delivered" && (
         <ReturnRequestForm

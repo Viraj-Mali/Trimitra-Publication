@@ -353,7 +353,7 @@ export function BookDetailInteractive({
               </button>
             </div>
 
-            {book.sample_pdf_url && (
+            {book.sample_pdf_url ? (
               <button
                 type="button"
                 onClick={() => setPreviewOpen(true)}
@@ -362,14 +362,21 @@ export function BookDetailInteractive({
                 <Eye className="h-4 w-4" aria-hidden="true" />
                 <span>Read Sample PDF Preview</span>
               </button>
+            ) : (
+              <p className="mt-3 flex items-center gap-2 rounded-lg border border-beige-200 bg-beige-50 px-3 py-2.5 text-xs text-muted">
+                <Eye className="h-4 w-4 shrink-0 text-navy-700" aria-hidden="true" />
+                <span>Sample PDF preview: In preparation for this edition.</span>
+              </p>
             )}
 
-            <p className="mt-4 flex items-center gap-2 text-xs text-muted">
-              <Truck className="h-4 w-4 text-navy-700" aria-hidden="true" />
-              <span>
-                Physical printed book dispatched via courier across India. Online payments via UPI, Cards &amp; Net Banking.
-              </span>
-            </p>
+            <div className="mt-4 rounded-xl border border-beige-200 bg-beige-50/70 p-3 text-xs text-navy-800">
+              <p className="flex items-start gap-2 leading-relaxed">
+                <Truck className="mt-0.5 h-4 w-4 shrink-0 text-navy-700" aria-hidden="true" />
+                <span>
+                  Direct publisher dispatch across India via courier. Secure Razorpay checkout (UPI, Cards &amp; Net Banking) or direct WhatsApp support.
+                </span>
+              </p>
+            </div>
           </div>
 
           {/* Description */}
@@ -411,7 +418,9 @@ export function BookDetailInteractive({
                 </div>
                 <div className="flex justify-between px-4 py-3 text-sm">
                   <dt className="font-medium text-muted">Publication Date</dt>
-                  <dd className="font-semibold text-navy-900">{formatDateIN(book.publication_date)}</dd>
+                  <dd className="font-semibold text-navy-900">
+                    {book.publication_date ? formatDateIN(book.publication_date) : "Latest NCISM Edition"}
+                  </dd>
                 </div>
                 <div className="flex justify-between px-4 py-3 text-sm">
                   <dt className="font-medium text-muted">Shipping Weight</dt>

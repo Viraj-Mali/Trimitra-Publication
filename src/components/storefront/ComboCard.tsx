@@ -57,9 +57,9 @@ export function ComboCard({ combo }: { combo: Combo }) {
   };
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-beige-300 bg-white shadow-sm">
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-beige-300 bg-white shadow-sm @2xl:grid @2xl:grid-cols-12">
       {combo.image_url && (
-        <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-beige-200 bg-beige-50">
+        <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-beige-200 bg-beige-50 @2xl:col-span-5 @2xl:aspect-auto @2xl:h-full @2xl:min-h-[300px] @2xl:border-b-0 @2xl:border-r">
           <Image
             src={combo.image_url}
             alt={combo.title}
@@ -69,7 +69,7 @@ export function ComboCard({ combo }: { combo: Combo }) {
           />
         </div>
       )}
-      <div className="flex flex-1 flex-col p-6">
+      <div className="flex flex-1 flex-col p-6 @2xl:col-span-7 @2xl:p-8">
         <div className="flex items-start justify-between gap-3">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-gold-500/15 px-3 py-1 text-xs font-bold text-gold-600">
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />

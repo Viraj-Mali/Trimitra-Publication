@@ -26,7 +26,7 @@ const LEGAL_LINKS = [
 export function StorefrontFooter({ settings }: { settings: SiteSettings }) {
   return (
     <footer className="mt-auto border-t border-beige-300 bg-navy-950 text-beige-100">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-12 pb-24 sm:px-6 sm:pb-12 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand Column */}
           <div className="space-y-4">
@@ -79,19 +79,19 @@ export function StorefrontFooter({ settings }: { settings: SiteSettings }) {
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm text-beige-200/90">
               <li>
-                <Link href="/books" className="hover:text-white hover:underline">
+                <Link href="/books" className="inline-flex py-1 hover:text-white hover:underline">
                   All Books
                 </Link>
               </li>
               <li>
-                <Link href="/combos" className="hover:text-white hover:underline">
+                <Link href="/combos" className="inline-flex py-1 hover:text-white hover:underline">
                   Combo Offers
                 </Link>
               </li>
               <li>
                 <Link
                   href="/about-author"
-                  className="hover:text-white hover:underline"
+                  className="inline-flex py-1 hover:text-white hover:underline"
                 >
                   About Author
                 </Link>
@@ -99,7 +99,7 @@ export function StorefrontFooter({ settings }: { settings: SiteSettings }) {
               <li>
                 <Link
                   href="/account/orders"
-                  className="hover:text-white hover:underline"
+                  className="inline-flex py-1 hover:text-white hover:underline"
                 >
                   My Orders
                 </Link>
@@ -107,18 +107,18 @@ export function StorefrontFooter({ settings }: { settings: SiteSettings }) {
               <li>
                 <Link
                   href="/track-order"
-                  className="hover:text-white hover:underline"
+                  className="inline-flex py-1 hover:text-white hover:underline"
                 >
                   Track Order
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-white hover:underline">
+                <Link href="/contact" className="inline-flex py-1 hover:text-white hover:underline">
                   Contact Us
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="hover:text-white hover:underline">
+                <Link href="/faq" className="inline-flex py-1 hover:text-white hover:underline">
                   Frequently Asked Questions
                 </Link>
               </li>

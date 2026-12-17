@@ -103,7 +103,7 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition xl:px-3 ${
+                className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition xl:px-3 ${
                   isActive
                     ? "bg-beige-100 font-semibold text-navy-900 underline decoration-gold-500 decoration-2 underline-offset-4"
                     : "text-navy-800 hover:bg-beige-100/70 hover:text-navy-950"
@@ -135,12 +135,12 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search BAMS books..."
-                className="w-44 rounded-lg border border-beige-300 bg-beige-50 py-2 pl-3 pr-9 text-sm text-navy-900 placeholder:text-muted focus:border-navy-800 focus:bg-white 2xl:w-56"
+                className="min-h-10 w-56 rounded-lg border border-beige-300 bg-beige-50 py-2 pl-3 pr-10 text-sm text-navy-900 placeholder:text-muted focus:border-navy-800 focus:bg-white 2xl:w-64"
               />
               <button
                 type="submit"
                 aria-label="Search books"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-navy-700 hover:bg-beige-200"
+                className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-navy-700 hover:bg-beige-200"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
               </button>

@@ -65,4 +65,61 @@ describe("Zod Validation Schemas", () => {
     });
     expect(shortPw.success).toBe(false);
   });
+
+  it("allows relative and https URLs on books while rejecting dangerous URL schemes", () => {
+    const validRelativeBook = bookSchema.safeParse({
+      title: "Padartha Vigyan Navigator",
+      author_name: "Vaidya Team",
+      description: "NCISM BAMS 1st year medical textbook for Ayurvedic students.",
+      language: "Marathi Medium",
+      page_count: 250,
+      mrp: 399,
+      selling_price: 299,
+      available_stock: 25,
+      weight_grams: 450,
+      sample_pdf_url: "/samples/padartha-vigyan.pdf",
+      cover_images: [
+        {
+          image_url: "/images/books/padartha-vigyan.jpg",
+          is_primary: true,
+        },
+      ],
+    });
+    expect(validRelativeBook.success).toBe(true);
+
+    for (const badUrl of [
+      "javascript:alert(1)",
+      "data:text/html,<script>alert(1)</script>",
+      "vbscript:msgbox(1)",
+      "//evil.example.com/payload.pdf",
+    ]) {
+      const badPdf = bookSchema.safeParse({
+        title: "Test Book",
+        author_name: "Vaidya Team",
+        description: "NCISM BAMS 1st year medical textbook for Ayurvedic students.",
+        language: "English",
+        page_count: 200,
+        mrp: 399,
+        selling_price: 299,
+        available_stock: 10,
+        weight_grams: 400,
+        sample_pdf_url: badUrl,
+      });
+      expect(badPdf.success).toBe(false);
+
+      const badCover = bookSchema.safeParse({
+        title: "Test Book",
+        author_name: "Vaidya Team",
+        description: "NCISM BAMS 1st year medical textbook for Ayurvedic students.",
+        language: "English",
+        page_count: 200,
+        mrp: 399,
+        selling_price: 299,
+        available_stock: 10,
+        weight_grams: 400,
+        cover_images: [{ image_url: badUrl, is_primary: true }],
+      });
+      expect(badCover.success).toBe(false);
+    }
+  });
 });

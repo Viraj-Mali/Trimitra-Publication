@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSiteSettings } from "@/lib/data/storefront";
+import {
+  checkDistributedRateLimit,
+  checkRateLimit,
+  getClientIp,
+} from "@/lib/security/rate-limit";
 import { calculateShippingQuote } from "@/lib/shiprocket";
 import { INDIAN_PIN_REGEX } from "@/lib/validations/schemas";
 
@@ -11,6 +16,25 @@ const rateSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rlKey = `shipping:${ip}`;
+  let rl;
+  try {
+    rl = await checkDistributedRateLimit(rlKey, 30, 60_000);
+  } catch {
+    rl = checkRateLimit(rlKey, 30, 60_000);
+  }
+
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many shipping rate checks. Please wait a moment and try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rl.retryAfterSeconds) },
+      }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

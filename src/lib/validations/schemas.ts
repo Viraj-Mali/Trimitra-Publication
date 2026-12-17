@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isSafeHttpOrRelativeUrl } from "@/lib/security/sanitize";
 
 export const INDIAN_PIN_REGEX = /^[1-9][0-9]{5}$/;
 export const INDIAN_PHONE_REGEX = /^[6-9][0-9]{9}$/;
@@ -73,7 +74,15 @@ export const bookSchema = z
     isbn: z.string().trim().max(32).optional().or(z.literal("")),
     available_stock: z.coerce.number().int().min(0).max(100000),
     low_stock_threshold: z.coerce.number().int().min(0).max(1000).default(5),
-    sample_pdf_url: z.string().trim().url().optional().or(z.literal("")).nullable(),
+    sample_pdf_url: z
+      .string()
+      .trim()
+      .refine((val) => val === "" || isSafeHttpOrRelativeUrl(val), {
+        message: "Sample PDF URL must be an http(s) URL or relative path",
+      })
+      .optional()
+      .or(z.literal(""))
+      .nullable(),
     publication_date: z.string().trim().optional().or(z.literal("")).nullable(),
     edition: z.string().trim().max(80).optional().or(z.literal("")),
     weight_grams: z.coerce
@@ -86,7 +95,12 @@ export const bookSchema = z
     cover_images: z
       .array(
         z.object({
-          image_url: z.string().url(),
+          image_url: z
+            .string()
+            .trim()
+            .refine(isSafeHttpOrRelativeUrl, {
+              message: "Cover image URL must be an http(s) URL or relative path",
+            }),
           alt_text: z.string().max(200).optional().nullable(),
           is_primary: z.boolean().default(false),
         })

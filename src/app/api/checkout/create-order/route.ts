@@ -4,6 +4,7 @@ import { computeOrderTotals, evaluateCouponDiscount } from "@/lib/commerce/prici
 import { getSiteSettings } from "@/lib/data/storefront";
 import {
   getServerEnv,
+  isCommercialCheckoutEnabled,
   isRazorpayConfigured,
   isSupabaseAdminConfigured,
 } from "@/lib/env";
@@ -27,6 +28,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { error: "Please log in to place your order." },
       { status: 401 }
+    );
+  }
+
+  if (!isCommercialCheckoutEnabled()) {
+    return NextResponse.json(
+      {
+        error:
+          "Online checkout is temporarily unavailable while the store is in Test Mode. Please order via WhatsApp or the Contact page.",
+        code: "LIVE_PAYMENTS_UNAVAILABLE",
+      },
+      { status: 503 }
     );
   }
 
@@ -322,10 +334,12 @@ export async function POST(request: NextRequest) {
 
   if (reserveErr) {
     await admin.from("orders").delete().eq("id", order.id);
+    const isCouponConflict = /coupon/i.test(reserveErr.message || "");
     return NextResponse.json(
       {
-        error:
-          "Another customer just reserved the last available copy. Please review your cart.",
+        error: isCouponConflict
+          ? "This coupon has reached its usage limit or is no longer valid."
+          : "Another customer just reserved the last available copy. Please review your cart.",
       },
       { status: 409 }
     );

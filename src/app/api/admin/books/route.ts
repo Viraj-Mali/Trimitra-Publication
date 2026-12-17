@@ -77,34 +77,24 @@ export async function POST(request: NextRequest) {
     insertPayload.book_code = sanitizePlainText(d.book_code.toUpperCase(), 24);
   }
 
-  const { data: book, error: bookErr } = await admin
-    .from("books")
-    .insert(insertPayload)
-    .select("*")
-    .single();
+  const { data: book, error: bookErr } = await admin.rpc(
+    "create_book_with_inventory",
+    {
+      p_book: insertPayload,
+      p_available_stock: d.available_stock,
+      p_low_stock_threshold: d.low_stock_threshold,
+      p_cover_images: d.cover_images.map((img) => ({
+        image_url: img.image_url,
+        alt_text: img.alt_text || insertPayload.title,
+        is_primary: img.is_primary,
+      })),
+    }
+  );
 
   if (bookErr || !book) {
     return NextResponse.json(
-      { error: bookErr?.message || "Failed to create book" },
+      { error: "Failed to create book and inventory record." },
       { status: 400 }
-    );
-  }
-
-  await admin.from("inventory").insert({
-    book_id: book.id,
-    available_stock: d.available_stock,
-    low_stock_threshold: d.low_stock_threshold,
-  });
-
-  if (d.cover_images.length > 0) {
-    await admin.from("book_images").insert(
-      d.cover_images.map((img, idx) => ({
-        book_id: book.id,
-        image_url: img.image_url,
-        alt_text: img.alt_text || book.title,
-        is_primary: idx === 0 ? true : img.is_primary,
-        sort_order: idx,
-      }))
     );
   }
 

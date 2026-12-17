@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthSession } from "@/lib/auth/session";
 import { sendShippingUpdateEmail } from "@/lib/email";
+import { executeIdempotentRazorpayRefund } from "@/lib/commerce/refunds";
 import { isRazorpayConfigured, isSupabaseAdminConfigured } from "@/lib/env";
-import { createRazorpayRefund } from "@/lib/razorpay";
 import { cancelShiprocketOrder } from "@/lib/shiprocket";
 import { verifySameOrigin } from "@/lib/security/csrf";
 import { sanitizePlainText } from "@/lib/security/sanitize";
@@ -26,6 +26,7 @@ const updateOrderSchema = z.object({
   ]),
   note: z.string().trim().max(400).optional(),
   issue_refund: z.boolean().optional().default(false),
+  refund_amount: z.coerce.number().positive().optional(),
 });
 
 export async function PATCH(
@@ -77,6 +78,73 @@ export async function PATCH(
     ? order.shipments[0]
     : order.shipments;
 
+  // Execute Razorpay refund BEFORE cancelling/restoring stock so failed refunds leave order state intact
+  let nextPaymentStatus = order.payment_status;
+  if (parsed.data.issue_refund) {
+    if (order.payment_status === "refunded") {
+      return NextResponse.json(
+        { error: "Order has already been refunded." },
+        { status: 409 }
+      );
+    }
+    if (order.payment_status !== "paid") {
+      return NextResponse.json(
+        { error: "Cannot issue a refund for an unpaid order." },
+        { status: 400 }
+      );
+    }
+    if (!isRazorpayConfigured()) {
+      return NextResponse.json(
+        { error: "Razorpay gateway is not configured to process refunds." },
+        { status: 503 }
+      );
+    }
+
+    const payment = Array.isArray(order.payments)
+      ? order.payments.find(
+          (p: { status: string; razorpay_payment_id?: string | null }) =>
+            p.status === "paid" && p.razorpay_payment_id
+        )
+      : null;
+
+    if (!payment?.razorpay_payment_id) {
+      return NextResponse.json(
+        { error: "No captured Razorpay payment found for this order." },
+        { status: 400 }
+      );
+    }
+
+    const refundAmount =
+      parsed.data.refund_amount ?? Number(order.total_amount);
+    const idempotencyKey = `order:${id}:${Math.round(refundAmount * 100)}`;
+
+    const refundRes = await executeIdempotentRazorpayRefund({
+      admin,
+      orderId: id,
+      payment: {
+        id: payment.id,
+        razorpay_payment_id: payment.razorpay_payment_id,
+        amount: Number(payment.amount ?? order.total_amount),
+        status: payment.status,
+      },
+      requestedAmountInRupees: refundAmount,
+      idempotencyKey,
+      initiatedBy: session.userId,
+    });
+
+    if (!refundRes.ok) {
+      return NextResponse.json(
+        {
+          error: refundRes.error,
+          razorpay_refund_id: refundRes.razorpayRefundId,
+        },
+        { status: refundRes.httpStatus }
+      );
+    }
+
+    nextPaymentStatus = refundRes.isFullyRefunded ? "refunded" : "paid";
+  }
+
   // Release any stock reservation or restore deducted stock on cancel/return
   if (nextStatus === "cancelled" || nextStatus === "returned") {
     if (order.stock_reserved) {
@@ -90,30 +158,6 @@ export async function PATCH(
     }
     if (nextStatus === "cancelled" && shipment?.shiprocket_order_id) {
       await cancelShiprocketOrder(shipment.shiprocket_order_id);
-    }
-  }
-
-  // Optional Razorpay refund when cancelling/returning a paid order
-  let nextPaymentStatus = order.payment_status;
-  if (
-    parsed.data.issue_refund &&
-    order.payment_status === "paid" &&
-    isRazorpayConfigured()
-  ) {
-    const payment = Array.isArray(order.payments)
-      ? order.payments.find((p: { status: string }) => p.status === "paid")
-      : null;
-
-    if (payment?.razorpay_payment_id) {
-      await createRazorpayRefund({
-        paymentId: payment.razorpay_payment_id,
-        amountInRupees: Number(order.total_amount),
-      });
-      await admin
-        .from("payments")
-        .update({ status: "refunded" })
-        .eq("id", payment.id);
-      nextPaymentStatus = "refunded";
     }
   }
 

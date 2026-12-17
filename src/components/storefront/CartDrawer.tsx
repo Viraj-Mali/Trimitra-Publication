@@ -205,7 +205,7 @@ export function CartDrawer({
                         type="button"
                         onClick={() => removeItem(item.type, item.id)}
                         aria-label={`Remove ${item.title}`}
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-rose-50 hover:text-rose-700"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-muted hover:bg-rose-50 hover:text-rose-700"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -219,7 +219,7 @@ export function CartDrawer({
                             updateQuantity(item.type, item.id, item.quantity - 1)
                           }
                           aria-label={`Decrease quantity of ${item.title}`}
-                          className="inline-flex h-8 w-8 items-center justify-center text-navy-900 hover:bg-beige-100"
+                          className="inline-flex h-10 w-10 items-center justify-center text-navy-900 hover:bg-beige-100"
                         >
                           <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -232,7 +232,7 @@ export function CartDrawer({
                             updateQuantity(item.type, item.id, item.quantity + 1)
                           }
                           aria-label={`Increase quantity of ${item.title}`}
-                          className="inline-flex h-8 w-8 items-center justify-center text-navy-900 hover:bg-beige-100"
+                          className="inline-flex h-10 w-10 items-center justify-center text-navy-900 hover:bg-beige-100"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>

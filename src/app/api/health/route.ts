@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import {
+  getRazorpayMode,
+  isCommercialCheckoutEnabled,
   isEmailConfigured,
   isRazorpayConfigured,
   isShiprocketConfigured,
@@ -34,6 +36,8 @@ export async function GET() {
         supabaseAdmin: isSupabaseAdminConfigured(),
         database: databaseStatus,
         razorpay: isRazorpayConfigured(),
+        razorpayMode: getRazorpayMode(),
+        commercialCheckoutEnabled: isCommercialCheckoutEnabled(),
         shiprocket: isShiprocketConfigured(),
         email: isEmailConfigured(),
       },

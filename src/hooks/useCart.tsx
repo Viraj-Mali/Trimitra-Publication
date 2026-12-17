@@ -2,6 +2,7 @@
 
 import React, {
   createContext,
+  useCallback,
   useContext,
   useState,
   useSyncExternalStore,
@@ -36,6 +37,19 @@ interface CartContextValue {
     openDrawerOnAdd?: boolean
   ) => void;
   updateQuantity: (type: "book" | "combo", id: string, quantity: number) => void;
+  reconcileItems: (
+    updates: Array<{
+      type: "book" | "combo";
+      id: string;
+      available: boolean;
+      price?: number;
+      mrp?: number;
+      weight_grams?: number;
+      max_stock: number;
+      title?: string;
+      image_url?: string | null;
+    }>
+  ) => void;
   removeItem: (type: "book" | "combo", id: string) => void;
   clearCart: () => void;
 }
@@ -168,14 +182,71 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
-  const removeItem = (type: "book" | "combo", id: string) => {
+  const removeItem = useCallback((type: "book" | "combo", id: string) => {
     const current = readCartSnapshot();
     writeCart(
       current.filter((item) => !(item.type === type && item.id === id))
     );
-  };
+  }, []);
 
-  const clearCart = () => writeCart([]);
+  const reconcileItems = useCallback(
+    (
+      updates: Array<{
+        type: "book" | "combo";
+        id: string;
+        available: boolean;
+        price?: number;
+        mrp?: number;
+        weight_grams?: number;
+        max_stock: number;
+        title?: string;
+        image_url?: string | null;
+      }>
+    ) => {
+      const updateMap = new Map(
+        updates.map((u) => [`${u.type}:${u.id}`, u])
+      );
+      const current = readCartSnapshot();
+      let changed = false;
+      const next = current.map((item) => {
+        const u = updateMap.get(`${item.type}:${item.id}`);
+        if (!u) return item;
+        const nextPrice = u.price !== undefined ? u.price : item.price;
+        const nextMrp = u.mrp !== undefined ? u.mrp : item.mrp;
+        const nextWeight =
+          u.weight_grams !== undefined ? u.weight_grams : item.weight_grams;
+        const nextMaxStock = u.available ? u.max_stock : 0;
+        const nextTitle = u.title || item.title;
+        const nextImg = u.image_url !== undefined ? u.image_url : item.image_url;
+        if (
+          nextPrice !== item.price ||
+          nextMrp !== item.mrp ||
+          nextWeight !== item.weight_grams ||
+          nextMaxStock !== item.max_stock ||
+          nextTitle !== item.title ||
+          nextImg !== item.image_url
+        ) {
+          changed = true;
+          return {
+            ...item,
+            price: nextPrice,
+            mrp: nextMrp,
+            weight_grams: nextWeight,
+            max_stock: nextMaxStock,
+            title: nextTitle,
+            image_url: nextImg,
+          };
+        }
+        return item;
+      });
+      if (changed) {
+        writeCart(next);
+      }
+    },
+    []
+  );
+
+  const clearCart = useCallback(() => writeCart([]), []);
 
   const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
   const subtotal = items.reduce(
@@ -200,6 +271,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         closeDrawer,
         addItem,
         updateQuantity,
+        reconcileItems,
         removeItem,
         clearCart,
       }}

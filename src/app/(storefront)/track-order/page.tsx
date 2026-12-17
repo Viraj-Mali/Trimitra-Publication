@@ -8,6 +8,7 @@ import {
   PaymentStatusBadge,
 } from "@/components/ui/StatusBadge";
 import { formatDateIN, formatINR } from "@/lib/utils/format";
+import { isSafeHttpUrl } from "@/lib/security/sanitize";
 import type { OrderStatus, PaymentStatus } from "@/types/database";
 
 interface TrackResult {
@@ -161,7 +162,7 @@ export default function TrackOrderPage() {
                   <strong>Delivery Status:</strong> {result.shipment.delivery_status}
                 </p>
               )}
-              {result.shipment.tracking_url && (
+              {isSafeHttpUrl(result.shipment.tracking_url) && result.shipment.tracking_url && (
                 <a
                   href={result.shipment.tracking_url}
                   target="_blank"

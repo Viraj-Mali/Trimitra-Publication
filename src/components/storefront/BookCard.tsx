@@ -59,35 +59,32 @@ export function BookCard({ book }: { book: Book }) {
     <article className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-beige-300/90 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-navy-700 hover:shadow-md sm:rounded-2xl">
       <Link
         href={`/books/${book.slug}`}
-        className="relative block aspect-[3/4] w-full overflow-hidden bg-beige-100"
+        className="block aspect-[3/4] w-full bg-beige-100/80 p-2 sm:p-2.5"
       >
-        {primaryImage ? (
-          <Image
-            src={primaryImage}
-            alt={`Cover of ${book.title}`}
-            fill
-            sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 24vw"
-            className="object-cover transition duration-300 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-navy-900 to-navy-800 p-4 text-center text-beige-100 sm:p-6">
-            <BookOpen className="mb-2 h-8 w-8 text-gold-500 sm:mb-3 sm:h-10 sm:w-10" aria-hidden="true" />
-            <p className="font-serif text-sm font-bold leading-snug line-clamp-3 sm:text-base">
-              {book.title}
-            </p>
-          </div>
-        )}
+        <div className="relative h-full w-full overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-beige-300/70">
+          {primaryImage ? (
+            <Image
+              src={primaryImage}
+              alt={`Cover of ${book.title}`}
+              fill
+              sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 24vw"
+              className="object-cover transition duration-300 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-navy-900 to-navy-800 p-4 text-center text-beige-100 sm:p-6">
+              <BookOpen className="mb-2 h-8 w-8 text-gold-500 sm:mb-3 sm:h-10 sm:w-10" aria-hidden="true" />
+              <p className="font-serif text-sm font-bold leading-snug line-clamp-3 sm:text-base">
+                {book.title}
+              </p>
+            </div>
+          )}
 
-        {hasDiscount && book.discount_percent > 0 && (
-          <span className="absolute left-2 top-2 rounded-full bg-gold-600 px-2 py-0.5 text-[10px] font-bold text-white shadow sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-xs">
-            {book.discount_percent}% OFF
-          </span>
-        )}
-        {!inStock && (
-          <span className="absolute right-2 top-2 rounded-full bg-rose-700 px-2 py-0.5 text-[10px] font-bold text-white shadow sm:right-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-xs">
-            Out of Stock
-          </span>
-        )}
+          {!inStock && (
+            <span className="absolute right-2 top-2 rounded-full bg-rose-700 px-2 py-0.5 text-[10px] font-bold text-white shadow sm:right-2.5 sm:top-2.5 sm:px-2.5 sm:py-1 sm:text-xs">
+              Out of Stock
+            </span>
+          )}
+        </div>
       </Link>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
@@ -106,13 +103,18 @@ export function BookCard({ book }: { book: Book }) {
         </p>
 
         <div className="mt-auto pt-3">
-          <div className="flex items-baseline gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2">
             <span className="text-base font-bold text-navy-900 sm:text-xl">
               {formatINR(book.selling_price)}
             </span>
             {hasDiscount && (
               <span className="text-xs text-muted line-through sm:text-sm">
                 {formatINR(book.mrp)}
+              </span>
+            )}
+            {hasDiscount && book.discount_percent > 0 && (
+              <span className="rounded-full bg-gold-500/20 px-2 py-0.5 text-[10px] font-bold text-navy-900 sm:text-xs">
+                {book.discount_percent}% OFF
               </span>
             )}
           </div>

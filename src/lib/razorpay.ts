@@ -12,10 +12,12 @@ export interface RazorpayOrderResponse {
 
 export class RazorpayGatewayError extends Error {
   statusCode: number;
-  constructor(message: string, statusCode = 500) {
+  isTimeout: boolean;
+  constructor(message: string, statusCode = 500, isTimeout = false) {
     super(message);
     this.name = "RazorpayGatewayError";
     this.statusCode = statusCode;
+    this.isTimeout = isTimeout;
   }
 }
 
@@ -113,20 +115,36 @@ export function verifyRazorpayWebhookSignature(
 export async function createRazorpayRefund(params: {
   paymentId: string;
   amountInRupees?: number;
+  notes?: Record<string, string>;
 }) {
   const client = getRazorpayClient();
-  const payload: { amount?: number } = {};
+  const payload: { amount?: number; notes?: Record<string, string> } = {};
   if (params.amountInRupees && params.amountInRupees > 0) {
     payload.amount = Math.round(params.amountInRupees * 100);
+  }
+  if (params.notes) {
+    payload.notes = params.notes;
   }
 
   try {
     return await client.payments.refund(params.paymentId, payload);
   } catch (err) {
-    const rzpErr = err as { statusCode?: number; error?: { description?: string }; message?: string };
-    const status = rzpErr?.statusCode === 401 ? 401 : 500;
+    const rzpErr = err as {
+      statusCode?: number;
+      code?: string;
+      name?: string;
+      error?: { description?: string };
+      message?: string;
+    };
     const desc =
       rzpErr?.error?.description || rzpErr?.message || "Razorpay refund failed";
-    throw new RazorpayGatewayError(desc, status);
+    const isTimeout =
+      rzpErr?.code === "ETIMEDOUT" ||
+      rzpErr?.code === "ECONNABORTED" ||
+      rzpErr?.code === "UND_ERR_CONNECT_TIMEOUT" ||
+      rzpErr?.name === "AbortError" ||
+      /timeout|timed out|socket hang up/i.test(desc);
+    const status = isTimeout ? 504 : rzpErr?.statusCode === 401 ? 401 : 502;
+    throw new RazorpayGatewayError(desc, status, isTimeout);
   }
 }

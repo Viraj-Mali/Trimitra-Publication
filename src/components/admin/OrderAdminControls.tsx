@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Download, ExternalLink, Loader2, Truck, X } from "lucide-react";
 import { ORDER_STATUS_LABELS } from "@/components/ui/StatusBadge";
+import { isSafeHttpUrl } from "@/lib/security/sanitize";
 import type { Order, OrderStatus } from "@/types/database";
 
 const ALL_STATUSES: OrderStatus[] = [
@@ -241,7 +242,7 @@ export function OrderAdminControls({
               <strong>Status:</strong> {shipment.delivery_status || "Booked"}
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
-              {shipment.tracking_url && (
+              {isSafeHttpUrl(shipment.tracking_url) && shipment.tracking_url && (
                 <a
                   href={shipment.tracking_url}
                   target="_blank"
@@ -251,7 +252,7 @@ export function OrderAdminControls({
                   Tracking Link <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               )}
-              {shipment.shipping_label_url && (
+              {isSafeHttpUrl(shipment.shipping_label_url) && shipment.shipping_label_url && (
                 <a
                   href={shipment.shipping_label_url}
                   target="_blank"

@@ -84,7 +84,7 @@ async function HomeContent() {
             </div>
           </div>
 
-          <div className="order-first lg:order-last lg:col-span-5">
+          <div className="lg:col-span-5">
             <div className="rounded-2xl border border-beige-300/20 bg-white/10 p-3.5 backdrop-blur-sm sm:p-6">
               {heroCovers.length > 0 ? (
                 <div className="grid grid-cols-3 gap-3">
@@ -224,7 +224,7 @@ async function HomeContent() {
           </div>
           <Link
             href="/books"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4 hover:text-navy-700"
+            className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4 hover:text-navy-700"
           >
             <span>View Full Catalog</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -288,7 +288,7 @@ async function HomeContent() {
               </div>
               <Link
                 href="/combos"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4 hover:text-navy-700"
+                className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4 hover:text-navy-700"
               >
                 <span>View All Combos</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -383,15 +383,86 @@ async function HomeContent() {
   );
 }
 
+function HomeSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading storefront">
+      {/* Matched Editorial Hero Skeleton */}
+      <section className="border-b border-beige-300 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:items-center lg:px-8 lg:py-16">
+          <div className="space-y-4 sm:space-y-5 lg:col-span-7">
+            <div className="h-6 w-56 rounded-full bg-navy-800/80" />
+            <div className="space-y-2.5">
+              <div className="h-8 w-11/12 rounded-lg bg-white/15 sm:h-11" />
+              <div className="h-8 w-3/4 rounded-lg bg-white/15 sm:h-11" />
+            </div>
+            <div className="space-y-2">
+              <div className="h-4 w-full max-w-xl rounded bg-white/10" />
+              <div className="h-4 w-5/6 max-w-lg rounded bg-white/10" />
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 pt-1 sm:flex sm:flex-wrap sm:gap-3">
+              <div className="h-11 rounded-lg bg-beige-100/20 sm:h-12 sm:w-44" />
+              <div className="h-11 rounded-lg bg-navy-800/60 sm:h-12 sm:w-44" />
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl border border-beige-300/20 bg-white/10 p-3.5 sm:p-6">
+              <div className="grid grid-cols-3 gap-3">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="aspect-[3/4] rounded-xl border border-beige-200/20 bg-navy-950/80"
+                  />
+                ))}
+              </div>
+              <div className="mt-4 h-20 rounded-xl border border-gold-500/30 bg-navy-950/70 p-4" />
+              <div className="mt-4 h-4 w-full rounded bg-white/10" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Matched Trust Strip Skeleton */}
+      <section className="border-b border-beige-300 bg-white">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-6 sm:px-6 lg:grid-cols-4 lg:px-8">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-11 rounded-xl bg-beige-100" />
+          ))}
+        </div>
+      </section>
+
+      {/* Matched Books Grid Skeleton */}
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <div className="space-y-2">
+            <div className="h-7 w-64 rounded bg-beige-200" />
+            <div className="h-4 w-80 max-w-full rounded bg-beige-100" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="overflow-hidden rounded-xl border border-beige-300/80 bg-white sm:rounded-2xl"
+            >
+              <div className="aspect-[3/4] w-full bg-beige-100" />
+              <div className="space-y-2 p-3 sm:p-4">
+                <div className="h-3 w-20 rounded bg-beige-100" />
+                <div className="h-5 w-4/5 rounded bg-beige-200" />
+                <div className="h-6 w-24 rounded bg-beige-100" />
+                <div className="h-10 w-full rounded-lg bg-beige-200" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export default function HomePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-muted">
-          Loading Trimitra Publication storefront...
-        </div>
-      }
-    >
+    <Suspense fallback={<HomeSkeleton />}>
       <HomeContent />
     </Suspense>
   );

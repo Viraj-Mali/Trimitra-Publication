@@ -108,7 +108,7 @@ async function BookDetailContent({
       <nav aria-label="Breadcrumb" className="mb-6">
         <Link
           href="/books"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy-800 hover:underline"
+          className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-navy-800 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to All Books</span>

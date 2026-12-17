@@ -5,6 +5,7 @@ import { ExternalLink } from "lucide-react";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured } from "@/lib/env";
 import { formatDateIN } from "@/lib/utils/format";
+import { isSafeHttpUrl } from "@/lib/security/sanitize";
 
 export const metadata: Metadata = {
   title: "Shipping & Deliveries",
@@ -84,7 +85,7 @@ async function ShippingContent() {
                       </td>
                       <td data-label="Links" className="px-3 py-3">
                         <div className="flex gap-3 text-xs font-semibold">
-                          {s.tracking_url && (
+                          {isSafeHttpUrl(s.tracking_url) && s.tracking_url && (
                             <a
                               href={s.tracking_url}
                               target="_blank"
@@ -94,7 +95,7 @@ async function ShippingContent() {
                               Track <ExternalLink className="h-3 w-3" aria-hidden="true" />
                             </a>
                           )}
-                          {s.shipping_label_url && (
+                          {isSafeHttpUrl(s.shipping_label_url) && s.shipping_label_url && (
                             <a
                               href={s.shipping_label_url}
                               target="_blank"

@@ -1,19 +1,53 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { ORDER_STATUS_LABELS } from "@/components/ui/StatusBadge";
 import { sendShippingUpdateEmail } from "@/lib/email";
 import { getServerEnv, isSupabaseAdminConfigured } from "@/lib/env";
+import { sanitizePlainText } from "@/lib/security/sanitize";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import type { OrderStatus } from "@/types/database";
 
+type RtoStage =
+  | "return_initiated"
+  | "return_in_transit"
+  | "returned_to_origin"
+  | "physically_received"
+  | "inspected"
+  | "approved_for_resale"
+  | "inventory_restored"
+  | "rejected_damaged";
+
+const RTO_STAGE_RANK: Record<RtoStage, number> = {
+  return_initiated: 1,
+  return_in_transit: 2,
+  returned_to_origin: 3,
+  physically_received: 4,
+  inspected: 5,
+  approved_for_resale: 6,
+  inventory_restored: 7,
+  rejected_damaged: 7,
+};
+
 function mapShiprocketStatus(srStatus: string): OrderStatus | null {
   const s = srStatus.toLowerCase();
+  if (s.includes("rto") || s.includes("return")) return "returned";
+  if (s.includes("cancel")) return "cancelled";
   if (s.includes("delivered")) return "delivered";
   if (s.includes("in transit") || s.includes("out for delivery")) return "in_transit";
   if (s.includes("shipped") || s.includes("picked up")) return "shipped";
-  if (s.includes("rto") || s.includes("return")) return "returned";
-  if (s.includes("cancel")) return "cancelled";
   return null;
+}
+
+function mapShiprocketRtoStage(srStatus: string): RtoStage {
+  const s = srStatus.toLowerCase();
+  if (s.includes("rto delivered") || s.includes("returned to origin")) {
+    return "returned_to_origin";
+  }
+  if (s.includes("in transit")) {
+    return "return_in_transit";
+  }
+  return "return_initiated";
 }
 
 function verifySecretEqual(expected: string, provided: string | null): boolean {
@@ -35,6 +69,13 @@ const ORDER_STAGE_RANK: Record<OrderStatus, number> = {
   cancelled: 7,
 };
 
+const shiprocketWebhookSchema = z.object({
+  awb: z.string().trim().max(120).optional(),
+  order_id: z.union([z.string().trim().max(120), z.number()]).optional(),
+  current_status: z.string().trim().max(120).optional(),
+  current_timestamp: z.string().trim().max(120).optional(),
+});
+
 export async function POST(request: NextRequest) {
   const { shiprocketWebhookSecret } = getServerEnv();
   if (!shiprocketWebhookSecret) {
@@ -53,26 +94,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
   }
 
-  let body: {
-    awb?: string;
-    order_id?: string;
-    current_status?: string;
-    current_timestamp?: string;
-  };
+  let rawJson: unknown;
   try {
-    body = await request.json();
+    rawJson = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  if (!body.awb && !body.order_id) {
+  const parsed = shiprocketWebhookSchema.safeParse(rawJson);
+  if (!parsed.success || (!parsed.data.awb && !parsed.data.order_id)) {
     return NextResponse.json({ error: "Missing awb or order_id" }, { status: 400 });
   }
 
+  const body = parsed.data;
   const admin = createAdminSupabaseClient();
 
-  const statusText = body.current_status || "Updated";
-  const eventKey = `${body.awb || body.order_id}:${statusText}:${body.current_timestamp || ""}`;
+  const statusText = sanitizePlainText(body.current_status || "Updated", 120);
+  const eventKey = `${body.awb || String(body.order_id)}:${statusText}:${body.current_timestamp || ""}`;
   const { error: dupErr } = await admin.from("webhook_events").insert({
     provider: "shiprocket",
     event_key: eventKey,
@@ -84,7 +122,7 @@ export async function POST(request: NextRequest) {
   let shipmentQuery = admin
     .from("shipments")
     .select(
-      "id, order_id, awb_number, tracking_url, order:orders(order_number, status, shipping_address_snapshot)"
+      "id, order_id, awb_number, tracking_url, shipped_at, order:orders(order_number, status, payment_status, stock_deducted, stock_reserved, shipping_address_snapshot)"
     );
   if (body.awb) {
     shipmentQuery = shipmentQuery.eq("awb_number", body.awb);
@@ -98,26 +136,111 @@ export async function POST(request: NextRequest) {
   }
 
   const mappedOrderStatus = mapShiprocketStatus(statusText);
-  const currentOrd = Array.isArray(shipment.order)
-    ? shipment.order[0]
-    : shipment.order;
-  const currentStatus = (currentOrd?.status as OrderStatus | undefined) ?? "shipped";
+  const currentOrd = (
+    Array.isArray(shipment.order) ? shipment.order[0] : shipment.order
+  ) as
+    | {
+        order_number?: string;
+        status?: OrderStatus;
+        payment_status?: string;
+        stock_deducted?: boolean;
+        stock_reserved?: boolean;
+        shipping_address_snapshot?: { email?: string; full_name?: string };
+      }
+    | undefined;
+  const currentStatus: OrderStatus = currentOrd?.status ?? "shipped";
 
-  await admin
-    .from("shipments")
-    .update({
-      delivery_status: statusText,
-      ...(mappedOrderStatus === "delivered"
-        ? { delivered_at: new Date().toISOString() }
-        : {}),
-    })
-    .eq("id", shipment.id);
+  const isForwardTransition =
+    Boolean(mappedOrderStatus) &&
+    ORDER_STAGE_RANK[mappedOrderStatus!] > ORDER_STAGE_RANK[currentStatus];
 
-  // Prevent out-of-order delayed webhooks from regressing order status backwards
-  if (
-    mappedOrderStatus &&
-    ORDER_STAGE_RANK[mappedOrderStatus] > ORDER_STAGE_RANK[currentStatus]
-  ) {
+  // Prevent out-of-order delayed events from overwriting newer shipment delivery_status
+  if (isForwardTransition || mappedOrderStatus === currentStatus) {
+    await admin
+      .from("shipments")
+      .update({
+        delivery_status: statusText,
+        ...(mappedOrderStatus === "delivered"
+          ? { delivered_at: new Date().toISOString() }
+          : {}),
+      })
+      .eq("id", shipment.id);
+  }
+
+  // Handle RTO / Return stages monotonically WITHOUT automatically restoring saleable inventory
+  if (mappedOrderStatus === "returned") {
+    const nextRtoStage = mapShiprocketRtoStage(statusText);
+    const { data: existingInspection } = await admin
+      .from("rto_inspections")
+      .select("id, stage")
+      .eq("order_id", shipment.order_id)
+      .maybeSingle();
+
+    if (!existingInspection) {
+      await admin.from("rto_inspections").insert({
+        order_id: shipment.order_id,
+        shipment_id: shipment.id,
+        stage: nextRtoStage,
+        courier_status: statusText,
+        refund_attention_required: currentOrd?.payment_status === "paid",
+        stock_restored: false,
+      });
+    } else if (
+      RTO_STAGE_RANK[nextRtoStage] >
+      RTO_STAGE_RANK[existingInspection.stage as RtoStage]
+    ) {
+      await admin
+        .from("rto_inspections")
+        .update({
+          stage: nextRtoStage,
+          courier_status: statusText,
+        })
+        .eq("id", existingInspection.id);
+    }
+  }
+
+  if (mappedOrderStatus && isForwardTransition) {
+    let historyNote = `Shiprocket update: ${statusText}`;
+
+    // Pre-dispatch courier cancellation restores stock once; post-dispatch cancellation requires warehouse review
+    if (mappedOrderStatus === "cancelled") {
+      const isPreDispatch =
+        (currentStatus === "new_order" ||
+          currentStatus === "confirmed" ||
+          currentStatus === "processing") &&
+        !shipment.shipped_at;
+
+      if (isPreDispatch) {
+        if (currentOrd?.stock_reserved) {
+          await admin.rpc("release_order_reservation", {
+            p_order_id: shipment.order_id,
+            p_mark_failed: false,
+          });
+        }
+        if (currentOrd?.stock_deducted) {
+          await admin.rpc("restore_stock_for_order", {
+            p_order_id: shipment.order_id,
+          });
+        }
+        historyNote = `Shiprocket pre-dispatch cancellation (${statusText}); stock restored.`;
+      } else {
+        await admin.from("rto_inspections").upsert(
+          {
+            order_id: shipment.order_id,
+            shipment_id: shipment.id,
+            stage: "return_initiated",
+            courier_status: statusText,
+            refund_attention_required: currentOrd?.payment_status === "paid",
+            stock_restored: false,
+          },
+          { onConflict: "order_id", ignoreDuplicates: true }
+        );
+        historyNote = `Shiprocket post-dispatch cancellation (${statusText}); awaiting warehouse receipt & inspection before stock restoration.`;
+      }
+    } else if (mappedOrderStatus === "returned") {
+      historyNote = `Shiprocket RTO update (${statusText}); stock held pending physical receipt & warehouse inspection.`;
+    }
+
     await admin
       .from("orders")
       .update({ status: mappedOrderStatus })
@@ -126,12 +249,11 @@ export async function POST(request: NextRequest) {
     await admin.from("order_status_history").insert({
       order_id: shipment.order_id,
       status: mappedOrderStatus,
-      note: `Shiprocket update: ${statusText}`,
+      note: historyNote,
     });
 
-    const addr = (currentOrd as { shipping_address_snapshot?: { email?: string; full_name?: string } } | undefined)
-      ?.shipping_address_snapshot;
-    const orderNumber = (currentOrd as { order_number?: string } | undefined)?.order_number;
+    const addr = currentOrd?.shipping_address_snapshot;
+    const orderNumber = currentOrd?.order_number;
     if (addr?.email && orderNumber) {
       await sendShippingUpdateEmail({
         to: addr.email,

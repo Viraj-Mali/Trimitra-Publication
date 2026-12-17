@@ -69,7 +69,13 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Admin access required" }, { status: 403 });
   }
 
-  const body = (await request.json()) as { id?: string; is_active?: boolean };
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+  const body = rawBody as { id?: string; is_active?: boolean };
   if (!body.id || typeof body.is_active !== "boolean") {
     return NextResponse.json({ error: "Invalid update payload" }, { status: 400 });
   }

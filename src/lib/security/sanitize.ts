@@ -11,14 +11,28 @@ export function sanitizePlainText(input: string, maxLength = 2000): string {
 }
 
 /**
- * Validates that a URL is an http(s) URL or a safe relative path (blocks javascript:/data:).
+ * Validates that a URL is an http(s) URL or a safe relative path
+ * (blocks javascript:, data:, vbscript:, backslashes, control chars, and // protocol-relative URLs).
  */
 export function isSafeHttpOrRelativeUrl(url: string | null | undefined): boolean {
   if (!url) return false;
+  if (/[\u0000-\u001F\u007F\\]/.test(url)) return false;
   const trimmed = url.trim();
-  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
-    return true;
+  if (!trimmed) return false;
+  if (trimmed.startsWith("/")) {
+    return !trimmed.startsWith("//");
   }
+  return isSafeHttpUrl(trimmed);
+}
+
+/**
+ * Validates that a URL is strictly an http:// or https:// URL.
+ */
+export function isSafeHttpUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  if (/[\u0000-\u001F\u007F\\]/.test(url)) return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === "https:" || parsed.protocol === "http:";

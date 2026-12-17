@@ -76,7 +76,12 @@ async function AdminBooksContent() {
                         {book.book_code}
                       </td>
                       <td data-label="Book Title" className="px-3 py-3 font-semibold">
-                        {book.title}
+                        <div>{book.title}</div>
+                        {!book.sample_pdf_url && (
+                          <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                            Sample PDF missing
+                          </span>
+                        )}
                       </td>
                       <td data-label="Category" className="px-3 py-3 text-muted">
                         {book.category?.name || "—"}
