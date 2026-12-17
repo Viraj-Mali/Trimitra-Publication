@@ -53,39 +53,39 @@ async function HomeContent() {
     <div>
       {/* Editorial Hero */}
       <section className="border-b border-beige-300 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8 lg:py-20">
-          <div className="space-y-6 lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-gold-500/40 bg-navy-800/80 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-beige-100">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:items-center lg:px-8 lg:py-16">
+          <div className="space-y-4 sm:space-y-5 lg:col-span-7">
+            <span className="inline-flex items-center gap-2 rounded-full border border-gold-500/40 bg-navy-800/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-beige-100 sm:text-xs">
               <Award className="h-3.5 w-3.5 text-gold-500" aria-hidden="true" />
               Official Storefront — {settings.brand_name}
             </span>
-            <h1 className="font-serif text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl">
+            <h1 className="font-serif text-2xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
               Authoritative BAMS &amp; Ayurvedic Medical Textbooks
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-beige-200 sm:text-lg">
+            <p className="max-w-2xl text-sm leading-relaxed text-beige-200 sm:text-base lg:text-lg">
               {settings.tagline}. Clear, structured, exam-oriented printed books
               crafted for BAMS students, Ayurvedic scholars, and health-conscious
               readers across India.
             </p>
-            <div className="flex flex-wrap gap-3 pt-2">
+            <div className="grid grid-cols-2 gap-2.5 pt-1 sm:flex sm:flex-wrap sm:gap-3">
               <Link
                 href="/books"
-                className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-beige-100 px-6 py-3 text-sm font-bold text-navy-950 transition hover:bg-white"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-beige-100 px-4 py-2.5 text-xs font-bold text-navy-950 transition hover:bg-white sm:min-h-12 sm:px-6 sm:text-sm"
               >
                 <span>Browse All Books</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
               <Link
                 href="/combos"
-                className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-beige-300/40 bg-navy-800/60 px-6 py-3 text-sm font-semibold text-white transition hover:bg-navy-800"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-beige-300/40 bg-navy-800/60 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-navy-800 sm:min-h-12 sm:px-6 sm:text-sm"
               >
-                <span>Explore Combo Offers</span>
+                <span>7-Book Combo ₹1,999</span>
               </Link>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-beige-300/20 bg-white/10 p-5 backdrop-blur-sm sm:p-6">
+          <div className="order-first lg:order-last lg:col-span-5">
+            <div className="rounded-2xl border border-beige-300/20 bg-white/10 p-3.5 backdrop-blur-sm sm:p-6">
               {heroCovers.length > 0 ? (
                 <div className="grid grid-cols-3 gap-3">
                   {heroCovers.map((book, idx) => {

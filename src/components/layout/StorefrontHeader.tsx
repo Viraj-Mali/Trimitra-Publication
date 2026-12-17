@@ -56,8 +56,11 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
   return (
     <header className="sticky top-0 z-30 border-b border-beige-300 bg-white/95 backdrop-blur-md">
       {/* Top academic announcement bar */}
-      <div className="bg-navy-900 px-4 py-1.5 text-center text-xs font-medium text-beige-100">
-        <span>
+      <div className="bg-navy-900 px-3 py-1.5 text-center text-[11px] font-medium text-beige-100 sm:px-4 sm:text-xs">
+        <span className="sm:hidden">
+          BAMS Printed Books • Free Shipping ≥ ₹999
+        </span>
+        <span className="hidden sm:inline">
           Physical Printed BAMS &amp; Ayurvedic Medical Textbooks • Pan-India Courier Delivery • Secure Online Payments
         </span>
       </div>
