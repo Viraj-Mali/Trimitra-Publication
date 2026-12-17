@@ -93,7 +93,7 @@ export function LoginForm() {
           </label>
           <Link
             href="/forgot-password"
-            className="text-xs font-semibold text-navy-700 hover:underline"
+            className="inline-flex min-h-10 items-center text-xs font-semibold text-navy-700 hover:underline"
           >
             Forgot password?
           </Link>
@@ -114,7 +114,7 @@ export function LoginForm() {
             aria-pressed={showPassword}
             aria-label={showPassword ? "Hide password" : "Show password"}
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-navy-700 hover:bg-beige-100"
+            className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-navy-700 hover:bg-beige-100"
           >
             {showPassword ? (
               <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -313,7 +313,7 @@ export function RegisterForm() {
             aria-pressed={showPassword}
             aria-label={showPassword ? "Hide password" : "Show password"}
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-navy-700 hover:bg-beige-100"
+            className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-navy-700 hover:bg-beige-100"
           >
             {showPassword ? (
               <EyeOff className="h-5 w-5" aria-hidden="true" />
