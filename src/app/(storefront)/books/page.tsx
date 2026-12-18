@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "All Books",
 };
 
-const LANGUAGES = ["all", "English", "Marathi", "Hindi", "Sanskrit", "Bilingual"];
+const LANGUAGES = ["all", "English", "Marathi", "Hindi"];
 
 async function BooksCatalog({
   searchParams,
@@ -101,14 +101,14 @@ async function BooksCatalog({
                 <optgroup label="1st Year BAMS">
                   {BAMS_SUBJECTS_BY_YEAR.firstYear.map((sub) => (
                     <option key={`yr1-${sub.slug}`} value={sub.slug}>
-                      1st Yr — {sub.name}
+                      {sub.name}
                     </option>
                   ))}
                 </optgroup>
                 <optgroup label="2nd Year BAMS">
                   {BAMS_SUBJECTS_BY_YEAR.secondYear.map((sub) => (
                     <option key={`yr2-${sub.slug}`} value={sub.slug}>
-                      2nd Yr — {sub.name}
+                      {sub.name}
                     </option>
                   ))}
                 </optgroup>
