@@ -2,25 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { CopyrightYear } from "@/components/layout/CopyrightYear";
+import { BAMS_SUBJECTS_BY_YEAR } from "@/lib/data/storefront";
 import type { SiteSettings } from "@/types/database";
 
-const BAMS_QUICK_CATEGORIES = [
-  { name: "Padartha Vigyan", slug: "padartha-vigyan" },
-  { name: "Sanskrit", slug: "sanskrit" },
-  { name: "Samhita", slug: "samhita" },
-  { name: "Kriya Sharir", slug: "kriya-sharir" },
-  { name: "Rachana Sharir", slug: "rachana-sharir" },
-  { name: "Dravyaguna", slug: "dravyaguna" },
-  { name: "Kayachikitsa", slug: "kayachikitsa" },
-  { name: "Panchakarma", slug: "panchakarma" },
-];
-
 const LEGAL_LINKS = [
+  { href: "/legal/shipping-policy", label: "Shipping Policy" },
+  { href: "/legal/payment-policy", label: "Payment Policy" },
+  { href: "/legal/return-refund-policy", label: "Return & Refund Policy" },
   { href: "/legal/privacy-policy", label: "Privacy Policy" },
   { href: "/legal/terms-and-conditions", label: "Terms & Conditions" },
-  { href: "/legal/shipping-policy", label: "Shipping Policy" },
   { href: "/legal/cancellation-policy", label: "Cancellation Policy" },
-  { href: "/legal/return-refund-policy", label: "Return & Refund Policy" },
 ];
 
 export function StorefrontFooter({ settings }: { settings: SiteSettings }) {
@@ -130,18 +121,42 @@ export function StorefrontFooter({ settings }: { settings: SiteSettings }) {
             <h2 className="font-serif text-sm font-bold uppercase tracking-wider text-white">
               BAMS Subjects
             </h2>
-            <ul className="mt-4 grid grid-cols-1 gap-2 text-sm text-beige-200/90">
-              {BAMS_QUICK_CATEGORIES.map((cat) => (
-                <li key={cat.slug}>
-                  <Link
-                    href={`/books?category=${cat.slug}`}
-                    className="hover:text-white hover:underline"
-                  >
-                    {cat.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-4 space-y-4 text-sm text-beige-200/90">
+              <div>
+                <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-gold-500">
+                  1st Year
+                </p>
+                <ul className="space-y-1.5">
+                  {BAMS_SUBJECTS_BY_YEAR.firstYear.map((cat) => (
+                    <li key={`f-yr1-${cat.slug}`}>
+                      <Link
+                        href={`/books?category=${cat.slug}`}
+                        className="hover:text-white hover:underline"
+                      >
+                        {cat.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-gold-500">
+                  2nd Year
+                </p>
+                <ul className="space-y-1.5">
+                  {BAMS_SUBJECTS_BY_YEAR.secondYear.map((cat) => (
+                    <li key={`f-yr2-${cat.slug}`}>
+                      <Link
+                        href={`/books?category=${cat.slug}`}
+                        className="hover:text-white hover:underline"
+                      >
+                        {cat.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
 
           {/* Legal & Policies */}

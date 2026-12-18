@@ -13,6 +13,7 @@ const STATIC_PATHS = [
   "/legal/privacy-policy",
   "/legal/terms-and-conditions",
   "/legal/shipping-policy",
+  "/legal/payment-policy",
   "/legal/cancellation-policy",
   "/legal/return-refund-policy",
 ];

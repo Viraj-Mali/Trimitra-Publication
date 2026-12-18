@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
-import { getActiveCategories, getBooksPaginated } from "@/lib/data/storefront";
+import { BAMS_SUBJECTS_BY_YEAR, getBooksPaginated } from "@/lib/data/storefront";
 import { BookCard } from "@/components/storefront/BookCard";
 
 export const metadata: Metadata = {
@@ -32,10 +32,14 @@ async function BooksCatalog({
       : "newest";
   const page = Math.max(1, parseInt(params.page || "1", 10) || 1);
 
-  const [categories, result] = await Promise.all([
-    getActiveCategories(),
-    getBooksPaginated({ query, categorySlug, language, sort, page, pageSize: 12 }),
-  ]);
+  const result = await getBooksPaginated({
+    query,
+    categorySlug,
+    language,
+    sort,
+    page,
+    pageSize: 12,
+  });
 
   const { books, total, totalPages } = result;
 
@@ -94,11 +98,20 @@ async function BooksCatalog({
                 className="min-h-11 w-full rounded-lg border border-beige-300 bg-beige-50 px-3 text-sm text-navy-900"
               >
                 <option value="all">All BAMS Categories</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.slug}>
-                    {cat.name}
-                  </option>
-                ))}
+                <optgroup label="1st Year BAMS">
+                  {BAMS_SUBJECTS_BY_YEAR.firstYear.map((sub) => (
+                    <option key={`yr1-${sub.slug}`} value={sub.slug}>
+                      1st Yr — {sub.name}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="2nd Year BAMS">
+                  {BAMS_SUBJECTS_BY_YEAR.secondYear.map((sub) => (
+                    <option key={`yr2-${sub.slug}`} value={sub.slug}>
+                      2nd Yr — {sub.name}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </div>
 

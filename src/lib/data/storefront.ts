@@ -26,19 +26,43 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   low_stock_threshold: 5,
 };
 
+export interface YearSubjectLink {
+  name: string;
+  slug: string;
+}
+
+export const BAMS_SUBJECTS_BY_YEAR: {
+  firstYear: YearSubjectLink[];
+  secondYear: YearSubjectLink[];
+} = {
+  firstYear: [
+    { name: "Samhita Adhyayan", slug: "samhita" },
+    { name: "Sanskrit", slug: "sanskrit" },
+    { name: "Padartha Vigyan", slug: "padartha-vigyan" },
+    { name: "Rachana Sharir", slug: "rachana-sharir" },
+    { name: "Kriya Sharir", slug: "kriya-sharir" },
+  ],
+  secondYear: [
+    { name: "Roga Nidana Evam Vikriti Vigyan", slug: "roga-nidana" },
+    { name: "Rasashastra Evam Bhaishajya Kalpana", slug: "rasashastra" },
+    { name: "Dravyaguna Vigyan", slug: "dravyaguna" },
+    { name: "Agada Tantra Evam Vidhi Vaidyaka", slug: "agada-tantra" },
+    { name: "Swasthavritta Evam Yoga", slug: "swasthavritta" },
+    { name: "Samhita Adhyayan", slug: "samhita" },
+  ],
+};
+
 export const DEFAULT_BAMS_CATEGORIES: Category[] = [
-  { id: "samhita", name: "Samhita", slug: "samhita", description: "Classical Ayurvedic texts and Samhita studies.", display_order: 1, is_active: true, created_at: "" },
-  { id: "rachana-sharir", name: "Rachana Sharir", slug: "rachana-sharir", description: "Ayurvedic human anatomy and Marma Sharir.", display_order: 2, is_active: true, created_at: "" },
-  { id: "kriya-sharir", name: "Kriya Sharir", slug: "kriya-sharir", description: "Ayurvedic physiology and Dosha-Dhatu-Mala vigyan.", display_order: 3, is_active: true, created_at: "" },
-  { id: "dravyaguna", name: "Dravyaguna", slug: "dravyaguna", description: "Medicinal plants and Ayurvedic pharmacology.", display_order: 4, is_active: true, created_at: "" },
-  { id: "rasashastra", name: "Rasashastra", slug: "rasashastra", description: "Ayurvedic pharmaceutics and Bhaishajya Kalpana.", display_order: 5, is_active: true, created_at: "" },
-  { id: "roga-nidana", name: "Roga Nidana", slug: "roga-nidana", description: "Ayurvedic pathology and diagnostic principles.", display_order: 6, is_active: true, created_at: "" },
-  { id: "kayachikitsa", name: "Kayachikitsa", slug: "kayachikitsa", description: "Internal medicine and clinical management.", display_order: 7, is_active: true, created_at: "" },
-  { id: "panchakarma", name: "Panchakarma", slug: "panchakarma", description: "Purification therapies and clinical protocols.", display_order: 8, is_active: true, created_at: "" },
-  { id: "shalya-tantra", name: "Shalya Tantra", slug: "shalya-tantra", description: "Ayurvedic surgical science and wound care.", display_order: 9, is_active: true, created_at: "" },
-  { id: "shalakya-tantra", name: "Shalakya Tantra", slug: "shalakya-tantra", description: "ENT, ophthalmology, and supraclavicular clinical texts.", display_order: 10, is_active: true, created_at: "" },
-  { id: "padartha-vigyan", name: "Padartha Vigyan", slug: "padartha-vigyan", description: "Ayurvedic philosophy, Darshana, and NCISM BAMS 1st Year Padartha Vigyan.", display_order: 11, is_active: true, created_at: "" },
-  { id: "sanskrit", name: "Sanskrit", slug: "sanskrit", description: "Ayurvedic Sanskrit grammar, Sandhi, Samasa, and Samhita comprehension.", display_order: 12, is_active: true, created_at: "" },
+  { id: "samhita", name: "Samhita Adhyayan", slug: "samhita", description: "Classical Ayurvedic texts and Samhita Adhyayan studies.", display_order: 1, is_active: true, created_at: "" },
+  { id: "sanskrit", name: "Sanskrit", slug: "sanskrit", description: "Ayurvedic Sanskrit grammar, Sandhi, Samasa, and Samhita comprehension.", display_order: 2, is_active: true, created_at: "" },
+  { id: "padartha-vigyan", name: "Padartha Vigyan", slug: "padartha-vigyan", description: "Ayurvedic philosophy, Darshana, and NCISM BAMS 1st Year Padartha Vigyan.", display_order: 3, is_active: true, created_at: "" },
+  { id: "rachana-sharir", name: "Rachana Sharir", slug: "rachana-sharir", description: "Ayurvedic human anatomy and Marma Sharir.", display_order: 4, is_active: true, created_at: "" },
+  { id: "kriya-sharir", name: "Kriya Sharir", slug: "kriya-sharir", description: "Ayurvedic physiology and Dosha-Dhatu-Mala vigyan.", display_order: 5, is_active: true, created_at: "" },
+  { id: "roga-nidana", name: "Roga Nidana Evam Vikriti Vigyan", slug: "roga-nidana", description: "Ayurvedic pathology and diagnostic principles.", display_order: 6, is_active: true, created_at: "" },
+  { id: "rasashastra", name: "Rasashastra Evam Bhaishajya Kalpana", slug: "rasashastra", description: "Ayurvedic pharmaceutics and Bhaishajya Kalpana.", display_order: 7, is_active: true, created_at: "" },
+  { id: "dravyaguna", name: "Dravyaguna Vigyan", slug: "dravyaguna", description: "Medicinal plants and Ayurvedic pharmacology.", display_order: 8, is_active: true, created_at: "" },
+  { id: "agada-tantra", name: "Agada Tantra Evam Vidhi Vaidyaka", slug: "agada-tantra", description: "Ayurvedic toxicology and forensic medicine.", display_order: 9, is_active: true, created_at: "" },
+  { id: "swasthavritta", name: "Swasthavritta Evam Yoga", slug: "swasthavritta", description: "Preventive medicine, social health, and Yoga.", display_order: 10, is_active: true, created_at: "" },
 ];
 
 export async function getSiteSettings(): Promise<SiteSettings> {

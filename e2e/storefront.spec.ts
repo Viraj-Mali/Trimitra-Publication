@@ -15,6 +15,7 @@ const PUBLIC_ROUTES = [
   { path: "/legal/privacy-policy", titleIncludes: "Privacy Policy" },
   { path: "/legal/terms-and-conditions", titleIncludes: "Terms and Conditions" },
   { path: "/legal/shipping-policy", titleIncludes: "Shipping Policy" },
+  { path: "/legal/payment-policy", titleIncludes: "Payment Policy" },
   { path: "/legal/cancellation-policy", titleIncludes: "Cancellation Policy" },
   { path: "/legal/return-refund-policy", titleIncludes: "Return and Refund Policy" },
 ];

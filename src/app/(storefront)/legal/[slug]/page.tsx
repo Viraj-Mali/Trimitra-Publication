@@ -8,13 +8,20 @@ type LegalSlug =
   | "privacy-policy"
   | "terms-and-conditions"
   | "shipping-policy"
+  | "payment-policy"
   | "cancellation-policy"
   | "return-refund-policy";
+
+interface LegalSection {
+  heading: string;
+  body: string;
+  bullets?: string[];
+}
 
 function getLegalDocument(slug: string, settings: SiteSettings) {
   const docs: Record<
     LegalSlug,
-    { title: string; sections: Array<{ heading: string; body: string }> }
+    { title: string; sections: LegalSection[] }
   > = {
     "privacy-policy": {
       title: "Privacy Policy",
@@ -54,16 +61,45 @@ function getLegalDocument(slug: string, settings: SiteSettings) {
       title: "Shipping Policy",
       sections: [
         {
-          heading: "1. Dispatch & Processing Time",
-          body: "Verified orders are packed and handed over to courier partners (via Shiprocket or registered courier services) within 1–2 business days.",
+          heading: "Shipping and Delivery Policy",
+          body: `All physical printed books ordered from ${settings.brand_name} are dispatched directly from our publishing warehouse across India.`,
+          bullets: [
+            "We deliver books across India, including eligible rural and remote locations.",
+            "All orders will be processed after successful payment confirmation.",
+            "Orders are generally dispatched within 2–4 business days.",
+            "Delivery time may vary depending on the customer's location and courier service.",
+            "We use trusted courier partners such as Shiprocket, India Post, DTDC and other available delivery services.",
+            "Customers will receive a tracking ID after their order has been dispatched.",
+            "Delivery charges will be displayed during checkout before payment.",
+            "Home pickup and delivery services are subject to courier availability at the respective PIN codes.",
+            "We are not responsible for delays caused by weather conditions, natural disasters or courier-related issues beyond our control.",
+          ],
         },
         {
-          heading: "2. Delivery Timeline & Charges",
-          body: `Delivery typically takes 3–7 business days across serviceable Indian PIN codes. Shipping charges are calculated at checkout based on parcel weight and destination (standard fallback fee ₹${settings.flat_shipping_fee}, free above ₹${settings.free_shipping_threshold}).`,
+          heading: "Shipping Fee & Tracking",
+          body: `Standard courier fee is ₹${settings.flat_shipping_fee} (or weight-based courier rates displayed at checkout), with FREE Pan-India shipping on orders above ₹${settings.free_shipping_threshold}. Track your dispatched parcel anytime inside My Orders or on our Track Order page.`,
+        },
+      ],
+    },
+    "payment-policy": {
+      title: "Payment Policy",
+      sections: [
+        {
+          heading: "Prepaid Orders & Accepted Payment Methods",
+          body: `${settings.brand_name} processes all online book purchases through secure, encrypted payment verification.`,
+          bullets: [
+            "We accept only prepaid orders.",
+            "Cash on Delivery (COD) is not available.",
+            "Customers must complete the payment before their order is processed.",
+            "Accepted payment methods may include UPI, Google Pay, PhonePe, Debit Cards, Credit Cards and Net Banking, depending on the payment gateway.",
+            "Orders will be confirmed only after successful payment verification.",
+            "If payment is deducted but the order is not confirmed, customers can contact our support team with the transaction details.",
+            "All prices are displayed in Indian Rupees (INR).",
+          ],
         },
         {
-          heading: "3. Tracking Information",
-          body: "Once shipped, your AWB tracking number and live courier tracking link are emailed and displayed inside My Orders and the Track Order page.",
+          heading: "Payment Support",
+          body: `For transaction verification or payment assistance, please contact us at ${settings.support_email} or WhatsApp ${settings.support_phone} with your Order Number and payment reference ID.`,
         },
       ],
     },
@@ -88,16 +124,23 @@ function getLegalDocument(slug: string, settings: SiteSettings) {
       title: "Return and Refund Policy",
       sections: [
         {
-          heading: "1. Eligible Returns",
-          body: "Physical printed books are eligible for return within 7 days of delivery if you receive a damaged copy, misprinted pages, or the wrong book.",
+          heading: "Return, Replacement & Refund Terms",
+          body: `Please review our return and refund terms carefully before placing an order with ${settings.brand_name}.`,
+          bullets: [
+            "We do not accept returns for books purchased by customers due to a change of mind or personal preference.",
+            "Customers are requested to carefully check the book title, edition and description before placing an order.",
+            "If a customer receives a damaged, defective or incorrect book, they must contact us within 48 hours of delivery.",
+            "Customers must provide clear photographs or an unboxing video as supporting evidence of the issue.",
+            "After verification, we will provide an appropriate resolution, which may include a replacement or refund.",
+            "Refunds, where approved, will be processed through the original payment method.",
+            "Refund processing time may depend on the payment provider or bank.",
+            "No return or refund request will be rejected where a remedy is required under applicable consumer protection laws.",
+            "For assistance, customers can contact our support team through the contact details provided on our website.",
+          ],
         },
         {
-          heading: "2. How to Request a Return",
-          body: "Sign in to My Orders, open your delivered order, and submit a Return Request explaining the issue. Our team reviews requests within 24–48 business hours.",
-        },
-        {
-          heading: "3. Refund Processing",
-          body: "Approved refunds are credited back to your original online payment method via Razorpay within 5–7 business days.",
+          heading: "Support Contact Details",
+          body: `To submit supporting photographs/unboxing video within 48 hours of delivery, contact ${settings.support_email} or ${settings.support_phone}, or submit a request via My Orders.`,
         },
       ],
     },
@@ -162,6 +205,13 @@ async function LegalContent({
               <p className="text-base leading-relaxed text-navy-800">
                 {sec.body}
               </p>
+              {sec.bullets && sec.bullets.length > 0 && (
+                <ul className="list-disc space-y-2 pl-5 pt-1 text-base leading-relaxed text-navy-800">
+                  {sec.bullets.map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
+              )}
             </section>
           ))}
         </div>

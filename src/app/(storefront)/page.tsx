@@ -11,7 +11,7 @@ import {
   Truck,
 } from "lucide-react";
 import {
-  getActiveCategories,
+  BAMS_SUBJECTS_BY_YEAR,
   getActiveCombos,
   getBooks,
   getSiteSettings,
@@ -21,10 +21,9 @@ import { ComboCard } from "@/components/storefront/ComboCard";
 import { formatINR } from "@/lib/utils/format";
 
 async function HomeContent() {
-  const [settings, categories, featuredBooks, allBooks, combos] =
+  const [settings, featuredBooks, allBooks, combos] =
     await Promise.all([
       getSiteSettings(),
-      getActiveCategories(),
       getBooks({ featuredOnly: true, limit: 8 }),
       getBooks({ limit: 10 }),
       getActiveCombos(),
@@ -321,21 +320,54 @@ async function HomeContent() {
               Browse by BAMS Subject
             </h2>
             <p className="mt-1 text-sm text-muted">
-              Structured across core Ayurvedic classical and clinical disciplines.
+              Organized by NCISM BAMS 1st Year and 2nd Year subjects.
             </p>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-2.5">
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/books?category=${encodeURIComponent(cat.slug)}`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-beige-300 bg-white px-4 py-2 text-sm font-semibold text-navy-900 shadow-xs transition hover:border-navy-800 hover:bg-navy-900 hover:text-white"
-              >
-                <span>{cat.name}</span>
-                <ArrowRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
-              </Link>
-            ))}
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div className="rounded-2xl border border-beige-300 bg-white p-5 shadow-xs sm:p-6">
+              <p className="text-xs font-bold uppercase tracking-wider text-gold-600">
+                1st Year BAMS
+              </p>
+              <h3 className="mt-1 font-serif text-lg font-bold text-navy-900">
+                First Professional Subjects
+              </h3>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {BAMS_SUBJECTS_BY_YEAR.firstYear.map((sub, idx) => (
+                  <Link
+                    key={`yr1-${sub.slug}`}
+                    href={`/books?category=${encodeURIComponent(sub.slug)}`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-beige-300 bg-beige-50 px-4 py-2 text-sm font-semibold text-navy-900 transition hover:border-navy-800 hover:bg-navy-900 hover:text-white"
+                  >
+                    <span className="text-xs text-muted">{idx + 1}.</span>
+                    <span>{sub.name}</span>
+                    <ArrowRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-beige-300 bg-white p-5 shadow-xs sm:p-6">
+              <p className="text-xs font-bold uppercase tracking-wider text-gold-600">
+                2nd Year BAMS
+              </p>
+              <h3 className="mt-1 font-serif text-lg font-bold text-navy-900">
+                Second Professional Subjects
+              </h3>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {BAMS_SUBJECTS_BY_YEAR.secondYear.map((sub, idx) => (
+                  <Link
+                    key={`yr2-${sub.slug}`}
+                    href={`/books?category=${encodeURIComponent(sub.slug)}`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-beige-300 bg-beige-50 px-4 py-2 text-sm font-semibold text-navy-900 transition hover:border-navy-800 hover:bg-navy-900 hover:text-white"
+                  >
+                    <span className="text-xs text-muted">{idx + 1}.</span>
+                    <span>{sub.name}</span>
+                    <ArrowRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
