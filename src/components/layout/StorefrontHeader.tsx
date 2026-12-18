@@ -65,11 +65,11 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
         </span>
       </div>
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2.5 px-4 py-3 sm:px-6 lg:gap-3 lg:px-8">
         {/* Brand */}
         <Link
           href="/"
-          className="flex min-w-0 items-center gap-2.5 text-navy-900 hover:opacity-90"
+          className="flex min-w-0 items-center gap-2.5 text-navy-900 hover:opacity-90 lg:shrink-0"
         >
           <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-sm ring-1 ring-beige-300">
             <Image
@@ -81,11 +81,11 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
               className="h-full w-full object-contain"
             />
           </span>
-          <span className="flex flex-col leading-tight">
-            <span className="font-serif text-lg font-bold tracking-tight text-navy-900 sm:text-xl">
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate font-serif text-lg font-bold tracking-tight text-navy-900 sm:text-xl sm:whitespace-nowrap">
               {brandName}
             </span>
-            <span className="text-[11px] font-medium uppercase tracking-wider text-gold-600">
+            <span className="truncate text-[11px] font-medium uppercase tracking-wider text-gold-600 sm:whitespace-nowrap">
               Medical &amp; Ayurvedic Press
             </span>
           </span>
@@ -103,7 +103,7 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition xl:px-3 ${
+                className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition xl:px-2.5 ${
                   isActive
                     ? "bg-beige-100 font-semibold text-navy-900 underline decoration-gold-500 decoration-2 underline-offset-4"
                     : "text-navy-800 hover:bg-beige-100/70 hover:text-navy-950"
@@ -134,8 +134,8 @@ export function StorefrontHeader({ brandName, userSlot }: StorefrontHeaderProps)
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search BAMS books..."
-                className="min-h-10 w-56 rounded-lg border border-beige-300 bg-beige-50 py-2 pl-3 pr-10 text-sm text-navy-900 placeholder:text-muted focus:border-navy-800 focus:bg-white 2xl:w-64"
+                placeholder="Search books..."
+                className="min-h-10 w-48 rounded-lg border border-beige-300 bg-beige-50 py-2 pl-3 pr-10 text-sm text-navy-900 placeholder:text-muted focus:border-navy-800 focus:bg-white 2xl:w-60"
               />
               <button
                 type="submit"

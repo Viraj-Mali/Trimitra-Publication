@@ -504,11 +504,12 @@ export function AccountManager({
         </section>
       </div>
 
-      {/* Wishlist */}
-      <section
-        aria-labelledby="wishlist-heading"
-        className="rounded-2xl border border-beige-300 bg-white p-6 shadow-sm"
-      >
+      {/* Wishlist & Update Password */}
+      <div className="grid gap-8 lg:grid-cols-12">
+        <section
+          aria-labelledby="wishlist-heading"
+          className="rounded-2xl border border-beige-300 bg-white p-6 shadow-sm lg:col-span-7"
+        >
         <div className="mb-4 flex items-center gap-2">
           <Heart className="h-5 w-5 text-gold-600" aria-hidden="true" />
           <h2 id="wishlist-heading" className="font-serif text-xl font-bold text-navy-900">
@@ -525,7 +526,7 @@ export function AccountManager({
             and save your favourites.
           </p>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             {wishlist.map(({ book }) => {
               if (!book) return null;
               const cover =
@@ -593,7 +594,7 @@ export function AccountManager({
       {/* Change Password */}
       <section
         aria-labelledby="password-heading"
-        className="rounded-2xl border border-beige-300 bg-white p-6 shadow-sm"
+        className="rounded-2xl border border-beige-300 bg-white p-6 shadow-sm lg:col-span-5"
       >
         <div className="mb-4 flex items-center gap-2">
           <KeyRound className="h-5 w-5 text-navy-800" aria-hidden="true" />
@@ -636,7 +637,8 @@ export function AccountManager({
             {savingPw ? "Updating..." : "Update Password"}
           </button>
         </form>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }
